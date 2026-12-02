@@ -1,6 +1,6 @@
 # Compass
 
-By Zaria Naqvi and Shravya [last name] (sreddivari@college.harvard.edu)
+By Zaria Naqvi and Shravya Reddivari (sreddivari@college.harvard.edu)
 
 Compass is a web app that helps Harvard students keep every club comp in one place. For each comp you add its requirements, such as "attend 4 events" or "case deliverable due Dec 1," and Compass shows a progress bar and tells you whether you are on track or behind based on how much work is done versus how much time is left. It logs your coffee chats, links each chat to the requirement it counts toward, and keeps a Notes Owed list so every chat gets a thank-you note within 2 days, with a starter draft filled in from your chat notes.
 
