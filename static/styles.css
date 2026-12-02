@@ -1,0 +1,57 @@
+/* The following styles were generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. */
+
+/* Harvard colors, saved as variables so each one is defined only once */
+:root {
+    --crimson: #A51C30;       /* navbar background, primary buttons, links, h1 accent */
+    --crimson-dark: #8A1529;  /* button hover */
+    --black: #1E1E1E;         /* body text */
+    --gray: #8996A0;          /* borders, small secondary labels */
+    --parchment: #F3F3F1;     /* page background */
+    --ivy: #52854C;           /* on track */
+    --gold: #C9A227;          /* behind */
+}
+
+/* Page text and background */
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--black);
+    background-color: var(--parchment);
+}
+
+/* Crimson navbar with white text */
+.navbar-compass { background-color: var(--crimson); }
+.navbar-compass .navbar-brand { font-weight: bold; color: #FFFFFF; }
+.navbar-compass .nav-link { color: #FFFFFF; }
+
+/* One centered column, at most 960px wide */
+.container-compass { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+/* Crimson links and page headings */
+a { color: var(--crimson); }
+h1 { color: var(--crimson); }
+
+/* Bootstrap reads these --bs variables to color its main button */
+.btn-primary {
+    --bs-btn-bg: var(--crimson);
+    --bs-btn-border-color: var(--crimson);
+    --bs-btn-hover-bg: var(--crimson-dark);
+    --bs-btn-hover-border-color: var(--crimson-dark);
+    --bs-btn-active-bg: var(--crimson-dark);
+    --bs-btn-active-border-color: var(--crimson-dark);
+}
+
+/* White cards, and gray for short labels only */
+.card { background-color: #FFFFFF; border: 1px solid var(--gray); }
+.text-secondary-compass { color: var(--gray); }
+
+/* Status colors: one class for both the progress bar and the badge. */
+.status-complete { background-color: var(--crimson); color: #FFFFFF; }
+.status-on-track { background-color: var(--ivy);     color: #FFFFFF; }
+.status-behind   { background-color: var(--gold);    color: var(--black); }
+
+/* Crimson "(overdue)" text */
+.text-crimson { color: var(--crimson); }
+
+/* Crimson edge on overdue thank-you notes */
+.note-overdue { border-left: 4px solid var(--crimson); }
