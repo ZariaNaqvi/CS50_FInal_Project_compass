@@ -1,0 +1,49 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ template.name }}{% endblock %}
+
+{% block main %}
+    {# Template details. The author's name is never shown. #}
+    <h1>{{ template.name }}</h1>
+    <div>{{ template.club }}</div>
+    <div class="mb-2" style="white-space: pre-wrap">{{ template.description }}</div>
+    <div class="text-secondary-compass mb-3">Days: {{ template.duration_days }}, copies: {{ template.copy_count }}</div>
+
+    {# Requirements. Deadlines are days after the start, not dates. #}
+    <h2 class="h4">Requirements</h2>
+    {% for r in requirements %}
+        <div class="card mb-2">
+            <div class="card-body">
+                {{ r.title }}
+                <div class="text-secondary-compass">
+                    {% if r.kind == "count" %}Target: {{ r.target_count }}{% else %}Due: day {{ r.day_offset }} after start{% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    {# Copy this template, starting on the chosen date #}
+    <div class="card my-4">
+        <div class="card-body">
+            <form action="/template/copy" method="post">
+                <input name="id" type="hidden" value="{{ template.id }}">
+                <div class="mb-3">
+                    <label class="form-label" for="start_date">Start date</label>
+                    <input class="form-control" id="start_date" max="2100-12-31" name="start_date" required type="date" value="{{ today }}">
+                </div>
+                <button class="btn btn-primary" type="submit">Copy to my comps</button>
+            </form>
+        </div>
+    </div>
+
+    {# Only the author sees this. app.py also checks who the author is. #}
+    {% if is_author %}
+        <p>You published this</p>
+        <form action="/template/delete" class="js-confirm" data-confirm="Delete this template?" method="post">
+            <input name="id" type="hidden" value="{{ template.id }}">
+            <button class="btn btn-outline-secondary" type="submit">Delete</button>
+        </form>
+    {% endif %}
+{% endblock %}

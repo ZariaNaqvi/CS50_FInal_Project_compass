@@ -1,0 +1,62 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">{{ heading }}</h1>
+
+    {# Used for both new chats and edits. Only edits have an id. #}
+    <form action="{{ action }}" method="post">
+        {% if chat.id %}
+            <input name="id" type="hidden" value="{{ chat.id }}">
+        {% endif %}
+
+        {# Who and when #}
+        <div class="mb-3">
+            <label class="form-label" for="person_name">Person</label>
+            <input autocomplete="off" autofocus class="form-control" id="person_name" maxlength="80" name="person_name" required type="text" value="{{ chat.person_name }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="person_role">Role (optional)</label>
+            <input autocomplete="off" class="form-control" id="person_role" maxlength="80" name="person_role" type="text" value="{{ chat.person_role }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="chat_date">Chat date</label>
+            <input class="form-control" id="chat_date" max="{{ today }}" name="chat_date" required type="date" value="{{ chat.chat_date }}">
+        </div>
+
+        {# Only count requirements, because a chat doesn't complete a deadline #}
+        <div class="mb-3">
+            <label class="form-label" for="requirement_id">Counts toward</label>
+            <select class="form-select" id="requirement_id" name="requirement_id">
+                <option value="">Not linked</option>
+                {% for r in requirements %}
+                    <option value="{{ r.id }}" {% if r.id == chat.requirement_id %}selected{% endif %}>{{ r.comp_name }}: {{ r.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {# Notes. The first sentence is used in the thank-you draft. #}
+        <div class="mb-3">
+            <label class="form-label" for="notes">Notes</label>
+            <textarea class="form-control" id="notes" maxlength="2000" name="notes" rows="4">{{ chat.notes }}</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="follow_ups">Follow-ups</label>
+            <textarea class="form-control" id="follow_ups" maxlength="1000" name="follow_ups" rows="2">{{ chat.follow_ups }}</textarea>
+        </div>
+
+        {# The draft is written when a chat is first saved, so only edits show it #}
+        {% if chat.id %}
+            <div class="mb-3">
+                <label class="form-label" for="note_draft">Thank-you draft</label>
+                <textarea class="form-control" id="note_draft" maxlength="3000" name="note_draft" required rows="10">{{ chat.note_draft }}</textarea>
+            </div>
+        {% endif %}
+
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="/chats">Cancel</a>
+    </form>
+{% endblock %}

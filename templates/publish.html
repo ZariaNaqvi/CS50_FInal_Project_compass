@@ -1,0 +1,29 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Publish{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">Publish as template</h1>
+    <p>Templates are public. Only requirements are shared, never your progress or chats.</p>
+
+    {# The name and club start as the comp's own, and can be changed for the template #}
+    <form action="/comp/publish" method="post">
+        <input name="id" type="hidden" value="{{ form.id }}">
+        <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input autocomplete="off" autofocus class="form-control" id="name" maxlength="80" name="name" required type="text" value="{{ form.name }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="club">Club</label>
+            <input autocomplete="off" class="form-control" id="club" maxlength="80" name="club" required type="text" value="{{ form.club }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="description">Description (optional)</label>
+            <textarea class="form-control" id="description" maxlength="500" name="description" rows="3">{{ form.description }}</textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Publish</button>
+        <a class="btn btn-outline-secondary" href="/comp?id={{ form.id }}">Cancel</a>
+    </form>
+{% endblock %}

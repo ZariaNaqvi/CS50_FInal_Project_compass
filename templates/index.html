@@ -1,0 +1,68 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">Dashboard</h1>
+
+    {# One warning for each week with 3 or more unfinished deadlines #}
+    {% for week in weeks %}
+        <div class="alert alert-warning">
+            Crunch week ahead: week of {{ week.week_start | pretty_date }} has {{ week.count }} deadlines
+            <ul class="mb-0">
+                {# week["items"], because week.items would mean the dictionary's items() method #}
+                {% for item in week["items"] %}
+                    <li>{{ item.date | pretty_date }}: {{ item.title }} ({{ item.comp_name }})</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+
+    {# Link to Notes Owed, if there are any #}
+    {% if notes_owed > 0 %}
+        <p><a href="/notes">{{ notes_owed }} {% if notes_owed == 1 %}note{% else %}notes{% endif %} owed</a></p>
+    {% endif %}
+
+    {# Buttons. Browse templates appears only when there are no comps. #}
+    <div class="mb-3">
+        {% if not comps %}
+            <p>You have no comps yet. Add one or start from a template.</p>
+        {% endif %}
+        <a class="btn btn-primary" href="/comp/new">Add comp</a>
+        {% if not comps %}
+            <a class="btn btn-outline-secondary" href="/templates">Browse templates</a>
+        {% endif %}
+    </div>
+
+    {# One card per comp #}
+    {% for comp in comps %}
+        <div class="card mb-3">
+            <div class="card-body">
+            <h2 class="h5"><a href="/comp?id={{ comp.id }}">{{ comp.name }}</a></h2>
+            <div>{{ comp.club }}</div>
+            <div class="text-secondary-compass mb-2">
+                {{ comp.start_date | pretty_date }} to {{ comp.end_date | pretty_date }},
+                {% if comp.days_left < 0 %}Ended{% else %}{{ comp.days_left }} days left{% endif %}
+            </div>
+
+            {# Progress bar and status badge #}
+            <div class="progress mb-2" role="progressbar" aria-label="Progress for {{ comp.name }}"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ comp.percent }}">
+                <div id="comp-{{ comp.id }}-bar" class="progress-bar {{ comp.status_class }}"
+                     style="width: {{ comp.percent }}%">{{ comp.percent }}%</div>
+            </div>
+            <span id="comp-{{ comp.id }}-status" class="badge {{ comp.status_class }}">{{ comp.status }}</span>
+
+            {# Earliest unfinished deadline #}
+            {% if comp.next_deadline %}
+                <div class="mt-2">
+                    Next: {{ comp.next_deadline.title }}, {{ comp.next_deadline.due_date | pretty_date }}
+                    {% if comp.next_deadline.due_date < today %}<span class="text-crimson">(overdue)</span>{% endif %}
+                </div>
+            {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

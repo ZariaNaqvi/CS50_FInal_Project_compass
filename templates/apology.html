@@ -1,0 +1,12 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Error{% endblock %}
+
+{% block main %}
+    {# The error code, the message and a way back #}
+    <h1>{{ code }}</h1>
+    <p>{{ message }}</p>
+    <a href="/">Back to dashboard</a>
+{% endblock %}

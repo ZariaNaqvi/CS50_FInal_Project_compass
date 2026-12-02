@@ -1,0 +1,42 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Notes Owed{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">Notes Owed</h1>
+
+    {% if not notes %}
+        <p>No notes owed. Nice work.</p>
+    {% endif %}
+
+    {# One card per unsent note. Overdue cards get a crimson left edge. #}
+    {% for note in notes %}
+        <div class="card mb-3 {% if note.overdue %}note-overdue{% endif %}">
+            <div class="card-body">
+                {# Person, chat date and due date #}
+                <h2 class="h5">
+                    {{ note.person_name }}
+                    {% if note.overdue %}<span class="badge status-complete">Overdue</span>{% endif %}
+                </h2>
+                <div class="text-secondary-compass">
+                    {% if note.person_role %}{{ note.person_role }}, {% endif %}chat on {{ note.chat_date | pretty_date }}
+                </div>
+                <div class="mb-2">Due {{ note.note_due_date | pretty_date }}</div>
+
+                {# The draft can be selected and copied here, but not changed #}
+                <textarea aria-label="Thank-you draft for {{ note.person_name }}" class="form-control mb-2" readonly rows="9">{{ note.note_draft }}</textarea>
+
+                {# Edit the draft, or mark it sent #}
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" href="/chat/edit?id={{ note.id }}">Edit draft</a>
+                    <form action="/note/sent" method="post">
+                        <input name="id" type="hidden" value="{{ note.id }}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Mark sent</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

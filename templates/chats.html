@@ -1,0 +1,47 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Chats{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">Chats</h1>
+    <a class="btn btn-primary mb-3" href="/chat/new">Log chat</a>
+
+    {% if not chats %}
+        <p>No chats yet.</p>
+    {% endif %}
+
+    {# One card per chat, newest first #}
+    {% for chat in chats %}
+        <div class="card mb-3">
+            <div class="card-body">
+                {# Person, role, date and link #}
+                <h2 class="h5">{{ chat.person_name }}</h2>
+                <div class="text-secondary-compass">
+                    {% if chat.person_role %}{{ chat.person_role }}, {% endif %}{{ chat.chat_date | pretty_date }}
+                </div>
+                <div>{% if chat.linked_to %}{{ chat.linked_to }}{% else %}Not linked{% endif %}</div>
+                <div class="mb-2">{% if chat.note_sent_date %}Note sent{% else %}Note owed{% endif %}</div>
+
+                {# Notes and follow-ups. pre-wrap keeps the line breaks the user typed. #}
+                {% if chat.notes %}
+                    <div class="mb-2" style="white-space: pre-wrap">{{ chat.notes }}</div>
+                {% endif %}
+                {% if chat.follow_ups %}
+                    <div><strong>Follow-ups</strong></div>
+                    <div class="mb-2" style="white-space: pre-wrap">{{ chat.follow_ups }}</div>
+                {% endif %}
+
+                {# Edit and delete this chat #}
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-outline-secondary" href="/chat/edit?id={{ chat.id }}">Edit</a>
+                    <form action="/chat/delete" class="js-confirm" data-confirm="Delete this chat?" method="post">
+                        <input name="id" type="hidden" value="{{ chat.id }}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

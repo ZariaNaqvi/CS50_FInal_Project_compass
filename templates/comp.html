@@ -1,0 +1,125 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ comp.name }}{% endblock %}
+
+{% block main %}
+    {# Comp name, club and dates #}
+    <h1>{{ comp.name }}</h1>
+    <div>{{ comp.club }}</div>
+    <div class="text-secondary-compass mb-3">{{ comp.start_date | pretty_date }} to {{ comp.end_date | pretty_date }}</div>
+
+    {# Progress bar and status badge, which scripts.js updates #}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="progress mb-2" role="progressbar" aria-label="Progress for {{ comp.name }}"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ comp.percent }}">
+                <div id="comp-{{ comp.id }}-bar" class="progress-bar {{ comp.status_class }}"
+                     style="width: {{ comp.percent }}%">{{ comp.percent }}%</div>
+            </div>
+            <span id="comp-{{ comp.id }}-status" class="badge {{ comp.status_class }}">{{ comp.status }}</span>
+        </div>
+    </div>
+
+    {# Edit, publish or delete this comp #}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-outline-secondary" href="/comp/edit?id={{ comp.id }}">Edit comp</a>
+        <a class="btn btn-outline-secondary" href="/comp/publish?id={{ comp.id }}">Publish as template</a>
+        <form action="/comp/delete" class="js-confirm" data-confirm="Delete this comp and its requirements?" method="post">
+            <input name="id" type="hidden" value="{{ comp.id }}">
+            <button class="btn btn-outline-secondary" type="submit">Delete comp</button>
+        </form>
+    </div>
+
+    {# Requirements: counts first, then deadlines #}
+    <h2 class="h4">Requirements</h2>
+    {% if not requirements %}
+        <p>No requirements yet. Add one below.</p>
+    {% endif %}
+    {% for r in requirements %}
+        <div class="card mb-2">
+            <div class="card-body d-flex flex-wrap align-items-center gap-2">
+                <div class="me-auto">
+                    {{ r.title }}
+                    {% if r.kind == "deadline" %}
+                        <div>
+                            <span class="text-secondary-compass">Due {{ r.due_date | pretty_date }}</span>
+                            {# scripts.js hides this when the deadline is marked done #}
+                            {% if r.due_date < today %}
+                                <span id="req-{{ r.id }}-overdue" class="text-crimson {% if r.is_done %}d-none{% endif %}">(overdue)</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Progress buttons. scripts.js handles these, so they are not forms. #}
+                {% if r.kind == "count" %}
+                    <button type="button" class="btn btn-sm btn-outline-secondary js-progress"
+                            data-req-id="{{ r.id }}" data-action="decrement" aria-label="Decrease">-</button>
+                    <span id="req-{{ r.id }}-count">{{ r.done_count }} / {{ r.target_count }}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary js-progress"
+                            data-req-id="{{ r.id }}" data-action="increment" aria-label="Increase">+</button>
+                {% else %}
+                    <button type="button" id="req-{{ r.id }}-toggle"
+                            class="btn btn-sm {% if r.is_done %}btn-secondary{% else %}btn-outline-secondary{% endif %} js-progress"
+                            data-req-id="{{ r.id }}" data-action="toggle">{% if r.is_done %}Done{% else %}Mark done{% endif %}</button>
+                {% endif %}
+
+                {# Delete this requirement #}
+                <form action="/requirement/delete" class="js-confirm" data-confirm="Delete this requirement?" method="post">
+                    <input name="id" type="hidden" value="{{ r.id }}">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+
+    {# Add a requirement. The server ignores the field that doesn't match the kind. #}
+    <div class="card my-4">
+        <div class="card-body">
+            <h2 class="h5">New requirement</h2>
+            <form action="/requirement/add" method="post">
+                <input name="comp_id" type="hidden" value="{{ comp.id }}">
+                <div class="mb-3">
+                    <label class="form-label" for="title">Title</label>
+                    <input autocomplete="off" class="form-control" id="title" maxlength="100" name="title" required type="text">
+                </div>
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input checked class="form-check-input" id="kind-count" name="kind" type="radio" value="count">
+                        <label class="form-check-label" for="kind-count">Count</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" id="kind-deadline" name="kind" type="radio" value="deadline">
+                        <label class="form-check-label" for="kind-deadline">Deadline</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="target_count">Target (count only)</label>
+                    <input class="form-control" id="target_count" max="100" min="1" name="target_count" type="number">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="due_date">Due date (deadline only)</label>
+                    <input class="form-control" id="due_date" max="{{ comp.end_date }}" min="{{ comp.start_date }}" name="due_date" type="date">
+                </div>
+                <button class="btn btn-primary" type="submit">Add requirement</button>
+            </form>
+        </div>
+    </div>
+
+    {# Chats linked to this comp's requirements #}
+    <h2 class="h4">Linked chats</h2>
+    {% if not chats %}
+        <p>No linked chats yet.</p>
+    {% endif %}
+    {% for chat in chats %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <a href="/chat/edit?id={{ chat.id }}">{{ chat.person_name }}</a>
+                <div class="text-secondary-compass">{{ chat.chat_date | pretty_date }}</div>
+                <div>{{ chat.requirement_title }}</div>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

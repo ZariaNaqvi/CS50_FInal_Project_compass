@@ -1,0 +1,28 @@
+{# The following template was generated with the help of Claude Code and then
+   reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. #}
+{% extends "layout.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block main %}
+    <h1 class="mb-3">Register</h1>
+
+    {# Sign-up form. app.py checks these rules again. #}
+    <form action="/register" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <input autocomplete="username" autofocus class="form-control" id="username" maxlength="30" name="username" required type="text">
+            <div class="form-text">3 to 30 letters, numbers or underscores</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input autocomplete="new-password" class="form-control" id="password" name="password" required type="password">
+            <div class="form-text">At least 8 characters</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="confirmation">Confirm password</label>
+            <input autocomplete="new-password" class="form-control" id="confirmation" name="confirmation" required type="password">
+        </div>
+        <button class="btn btn-primary" type="submit">Register</button>
+    </form>
+{% endblock %}
