@@ -2,64 +2,114 @@
 
 By Zaria Naqvi and Shravya Reddivari (sreddivari@college.harvard.edu)
 
-Compass is a web app that helps Harvard students keep every club comp in one place. For each comp you add its requirements, such as "attend 4 events" or "case deliverable due Dec 1," and Compass shows a progress bar and tells you whether you are on track or behind based on how much work is done versus how much time is left. It logs your coffee chats, links each chat to the requirement it counts toward, and keeps a Notes Owed list so every chat gets a thank-you note within 2 days, with a starter draft filled in from your chat notes.
+Compass is a web app for students managing several club application processes
+("comps") at once. For each comp, students can track count-based goals and
+deadlines, see progress against the time remaining, and get a warning when a
+week has several unfinished deadlines.
 
-Compass is for first-years comping several clubs at once. Students who finish a comp can publish its requirements as a public template so others can copy it in one click, with due dates moved to their own start date. Compass also warns you about crunch weeks with 3 or more deadlines across all your comps.
+Compass also keeps coffee-chat notes and thank-you notes owed in one place.
+Students can publish a comp's requirements as a reusable template or copy a
+public template and set their own start date. A published template shares only
+its requirements, not the author's progress, coffee chats, or notes.
 
 ## Video
 
-[YOUTUBE URL]
+**Video URL:** _TODO: paste the unlisted project-video URL here before submission._
 
 ## Requirements
 
-- Runs in cs50.dev (CS50's Visual Studio Code for the web) with no extra installation beyond the Python packages below.
-- Python 3.15.2
-- Python packages, pinned to these versions in `requirements.txt` (`app.py` works around a bug in cs50 9.5.0, so use exactly these):
-  - cs50 9.5.0
-  - Flask 3.1.3
-  - Flask-Session 0.8.0
-  - Werkzeug 3.1.9
-- SQLite 3 (built into cs50.dev)
-- A web browser with internet access (Bootstrap 5.3.8 loads from a CDN)
+- Python 3.15.2 (the intended CS50 course environment).
+- The exact Python package versions in `requirements.txt`:
+  - `cs50==9.5.0`
+  - `Flask==3.1.3`
+  - `Flask-Session==0.8.0`
+  - `Werkzeug==3.1.9`
+- SQLite 3, available in the CS50 environment and used through `cs50.SQL`.
+- A modern web browser with internet access. Bootstrap 5.3.8 is loaded from a
+  CDN.
+
+Compass runs in [cs50.dev](https://cs50.dev/). No separate database server,
+API key, or external service is required.
 
 ## Setup
 
-Unzip the project so that `app.py` is inside a folder named `compass`, then run:
+The commands below assume the CS50.dev terminal or a macOS/Linux shell. They
+clone the project, create an isolated Python environment, install the pinned
+packages, and create the demo database:
 
 ```bash
-cd compass
-pip install -r requirements.txt
+git clone https://github.com/ZariaNaqvi/CS50_FInal_Project_compass.git
+cd CS50_FInal_Project_compass
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python seed.py
 ```
 
-`python seed.py` creates `compass.db` from `schema.sql` and fills it with demo data. It is safe to run again; it resets the database each time, which also deletes any accounts you registered. If the app was open, log out and log in again afterwards. The ZIP already includes a seeded `compass.db`, but running `seed.py` makes the demo dates relative to today.
+`python seed.py` recreates `compass.db` from `schema.sql` and adds the demo
+accounts and sample data. **It deletes and replaces the current database each
+time it runs.** Back up `compass.db` first if you need to keep data entered
+through the app.
 
 ## Configuration
 
-No API keys, environment variables or settings are needed.
+No API keys, environment variables, or user settings are needed. Compass uses
+a local SQLite database named `compass.db` and filesystem-backed Flask
+sessions. User passwords are stored as hashes.
 
 ## Running
 
+From the project directory, with the virtual environment activated, run:
+
 ```bash
-flask run
+python -m flask --app app run
 ```
 
-In cs50.dev, open the forwarded URL that appears in the terminal (or the Ports tab). You should see the Compass login page.
+In cs50.dev, open the forwarded URL shown in the terminal or Ports tab. You
+should see the Compass login page. In a local browser, the default address is
+`http://127.0.0.1:5000/`.
 
-Demo account: username `demo`, password `compass50`.
-A second account, `mentor` (password `compass50`), exists only as the author of the three sample templates.
+The seeded demo accounts are:
 
-## Using
+| Username | Password | Purpose |
+|---|---|---|
+| `demo` | `compass50` | Sample dashboard, comps, chats, and notes |
+| `mentor` | `compass50` | Author of the sample public templates |
 
-1. **Log in** as `demo` / `compass50`, or click Register to make your own account.
-2. **Dashboard.** Each comp is a card with a progress bar and a badge: "on track" (green), "behind" (gold) or "complete" (crimson). Status compares the percent of work done with the percent of the comp's time that has passed. The demo has one comp on track and one behind.
-3. **Add a comp.** On the dashboard, click "Add comp," enter its name, club, start date and end date, and click Save. To change it later, open the comp and click "Edit comp"; "Delete comp" removes it and its requirements (any chats linked to it are kept).
-4. **Add requirements.** Open a comp. Under "New requirement," type a description, choose Count (and set a target, such as 4 events) or Deadline (and set a due date), then click "Add requirement." Each requirement has a Delete button. Requirements cannot be edited; delete one and add it again instead.
-5. **Crunch warning.** At the top of the dashboard, a yellow alert lists any week (Monday to Sunday) with 3 or more unfinished deadlines across all comps. The demo data has one.
-6. **Update a requirement.** Open a comp, then click "+" or "-" on a count requirement or "Mark done" on a deadline. The count, progress bar and badge update without reloading the page.
-7. **Log a coffee chat.** Go to Chats, click "Log chat," enter who you met, the date and your notes, and choose the requirement it counts toward (for example "Writing Comp: Pitch story ideas"). Saving adds 1 to that requirement. Each chat in the list has Edit and Delete buttons.
-8. **Notes Owed.** Go to Notes Owed. Each chat has a thank-you note due 2 days after the chat, with a starter draft using the person's first name and the first sentence of your notes. Select and copy the draft text, change it with "Edit draft" if you like, then click "Mark sent." Overdue notes have a crimson border.
-9. **Copy a template.** Go to Templates, open one, pick a start date and click "Copy to my comps." Due dates are placed relative to that date, and the new comp starts at zero progress.
-10. **Publish a comp.** Open one of your comps and click "Publish as template." Templates are public. Only requirements are shared, never your progress or chats.
-11. **Delete a template.** Open a template you published; you will see "You published this" and a Delete button. Only the author can delete a template, and comps already copied from it are not affected.
-12. **Log out** from the navbar.
+Use **Register** to create another account.
+
+## Using Compass
+
+1. **Log in or register.** Start with `demo` / `compass50`, or create an
+   account using a username and password.
+2. **Review the dashboard.** Each comp card shows its completion percentage,
+   status, dates, and next unfinished deadline. Status compares work completed
+   with the fraction of the comp's time that has passed; a finished comp is
+   marked complete.
+3. **Add or edit a comp.** Choose **Add comp** to enter a name, club, start
+   date, and end date. Open a comp and choose **Edit comp** to change those
+   fields. A comp's dates cannot be shortened past one of its deadlines.
+4. **Track requirements.** On a comp page, add a **Count** requirement, such
+   as attending four events, or a **Deadline** requirement with a due date.
+   Count goals have `+` and `-` controls; deadlines have a **Mark done**
+   control. Progress changes update without reloading the page. Requirements
+   cannot currently be edited; delete one and add it again instead.
+5. **Watch for crunch weeks.** The dashboard warns about Monday-to-Sunday
+   weeks with at least three unfinished deadlines across your comps. The demo
+   data includes an example.
+6. **Log a coffee chat.** In **Chats**, choose **Log chat**, enter the
+   person's name, role, date, and notes, and optionally link the chat to one
+   of your count requirements. A linked chat adds one to that count. You can
+   edit or delete a chat later.
+7. **Send thank-you notes.** **Notes Owed** lists unsent notes, due two days
+   after each chat. Compass creates a fixed starter draft from the person's
+   first name and the first sentence of your notes; it does not call an AI
+   service or send the note. Edit or copy the draft yourself, send it outside
+   Compass, then choose **Mark sent**.
+8. **Copy a template.** In **Templates**, open a template, choose a start date,
+   and select **Copy to my comps**. Its deadlines are shifted relative to your
+   start date, and the copied comp begins with no progress.
+9. **Publish a template.** Open one of your comps and select **Publish as
+   template**. The template is public and includes the comp's requirements,
+   but not its progress, chats, or notes. Only its author can delete it.
+10. **Log out.** Use **Log out** in the navigation bar when finished.

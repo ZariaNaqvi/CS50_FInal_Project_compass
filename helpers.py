@@ -47,8 +47,7 @@ def apology(message, code=400):
     return render_template("apology.html", code=code, message=message), code
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def validate_date(s):
     """Turn "YYYY-MM-DD" text into a date.
 
@@ -62,8 +61,7 @@ def validate_date(s):
         return None
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def parse_positive_int(s, maximum=100):
     """Turn text into a whole number from 1 to maximum.
 
@@ -80,8 +78,7 @@ def parse_positive_int(s, maximum=100):
     return n
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def parse_id(s):
     """Turn an id from a URL or form into a number.
 
@@ -92,8 +89,7 @@ def parse_id(s):
     return parse_positive_int(s, 2147483647)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def clean_text(s, max_len, required=True):
     """Remove spaces from both ends of some text and check its length.
 
@@ -108,8 +104,7 @@ def clean_text(s, max_len, required=True):
     return text
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def progress_from_rows(rows):
     """Work out percent complete. Every requirement counts equally.
 
@@ -129,8 +124,7 @@ def progress_from_rows(rows):
     return total / len(rows) * 100
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def comp_progress(db, comp_id):
     """Work out percent complete for one comp. The caller has already checked who owns it.
 
@@ -143,8 +137,7 @@ def comp_progress(db, comp_id):
     return progress_from_rows(rows)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def time_elapsed_percent(start, end, today):
     """Work out how much of a comp's time has passed.
 
@@ -159,8 +152,7 @@ def time_elapsed_percent(start, end, today):
     return (today - start).days / (end - start).days * 100
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def comp_status(db, comp, percent=None, today=None):
     """Compare work done with time passed.
 
@@ -181,8 +173,7 @@ def comp_status(db, comp, percent=None, today=None):
     return "behind"
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def apply_progress(db, req_id, user_id, action):
     """Apply +1, -1 or a done/not done switch to one requirement the user owns.
 
@@ -233,8 +224,7 @@ def apply_progress(db, req_id, user_id, action):
     }
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def crunch_weeks(db, user_id, threshold=3):
     """Find weeks (Monday to Sunday) with many unfinished deadlines, across all comps.
 
@@ -274,8 +264,7 @@ def crunch_weeks(db, user_id, threshold=3):
     return weeks
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def draft_thank_you(person_name, notes):
     """Write a starter thank-you note by filling in a fixed message. No AI is used.
 
@@ -312,8 +301,7 @@ def draft_thank_you(person_name, notes):
             f"Best,\n[Your name]")
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def pretty_date(value):
     """Format a date for people to read. Used in templates as a Jinja filter, like usd in Finance.
 

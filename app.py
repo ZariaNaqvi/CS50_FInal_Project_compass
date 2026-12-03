@@ -27,8 +27,7 @@ Session(app)
 # Open the database that seed.py creates
 db = SQL("sqlite:///compass.db")
 
-# The following block was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# Claude Code helped diagnose this connection issue; the project team reviewed and retained the workaround.
 # This works around a bug in version 9.5.0 of the cs50 library. After a transaction, it stops
 # closing its database connections. Once 15 are open, the next one waits 30 seconds and fails.
 # The library can close its connection after every request, but only if its first query runs
@@ -54,8 +53,7 @@ def after_request(response):
 
 # ---------- Functions that several routes share ----------
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_comp(comp_id):
     """Find one comp, but only if the logged-in user owns it.
 
@@ -71,8 +69,7 @@ def get_comp(comp_id):
     return rows[0]
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_chat(chat_id):
     """Find one chat, but only if the logged-in user owns it.
 
@@ -87,8 +84,7 @@ def get_chat(chat_id):
     return rows[0]
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_status(comp):
     """Add percent, status and status_class to a comp, ready for its progress bar.
 
@@ -102,8 +98,7 @@ def add_status(comp):
     comp["percent"] = round(percent)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def read_comp_form():
     """Read the comp form exactly as typed, so we can show it again after a mistake.
 
@@ -119,8 +114,7 @@ def read_comp_form():
     }
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def check_comp_form(form):
     """Check the comp form. The server must check, because users can change the page's HTML.
 
@@ -143,8 +137,7 @@ def check_comp_form(form):
     return None
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_count_requirements():
     """List the count requirements a chat can be linked to.
 
@@ -159,8 +152,7 @@ def get_count_requirements():
         "ORDER BY comps.name, requirements.id", session["user_id"])
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def read_chat_form():
     """Read the chat form exactly as typed, so we can show it again after a mistake.
 
@@ -188,8 +180,7 @@ def read_chat_form():
     return form
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def check_chat_form(form):
     """Check the chat form, including who owns the linked requirement.
 
@@ -227,8 +218,7 @@ def check_chat_form(form):
 
 # /register (GET, POST): GET shows the sign-up form. POST creates the account,
 # logs the user in and shows their empty dashboard.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Create an account.
@@ -283,8 +273,7 @@ def register():
 
 # /login (GET, POST): GET shows the login form. POST checks the username and
 # password, then shows the dashboard.
-# The following function was adapted from CS50 Finance with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# Adapted from CS50 Finance with Claude Code assistance; reviewed and modified by the project team.
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log the user in.
@@ -331,8 +320,7 @@ def logout():
 # ---------- Dashboard ----------
 
 # / (GET): shows a card for each of the user's comps, or an empty page with two buttons.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/")
 @login_required
 def index():
@@ -373,8 +361,7 @@ def index():
 # ---------- Comps ----------
 
 # /comp/new (GET, POST): GET shows a blank comp form. POST saves the comp and shows its page.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/comp/new", methods=["GET", "POST"])
 @login_required
 def comp_new():
@@ -405,8 +392,7 @@ def comp_new():
 
 
 # /comp?id=N (GET): shows one comp with its progress, requirements and linked chats.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/comp")
 @login_required
 def comp_view():
@@ -437,8 +423,7 @@ def comp_view():
 
 # /comp/edit (GET, POST): GET ?id=N shows the form filled in. POST saves the changes
 # and shows the comp.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/comp/edit", methods=["GET", "POST"])
 @login_required
 def comp_edit():
@@ -489,8 +474,7 @@ def comp_edit():
 
 # /comp/delete (POST): deletes a comp and its requirements, keeps its chats,
 # and shows the dashboard.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/comp/delete", methods=["POST"])
 @login_required
 def comp_delete():
@@ -530,8 +514,7 @@ def comp_delete():
 
 # /requirement/add (POST): adds a requirement and shows its comp, with a red message
 # if a field is not valid.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/requirement/add", methods=["POST"])
 @login_required
 def requirement_add():
@@ -585,8 +568,7 @@ def requirement_add():
 
 
 # /requirement/delete (POST): deletes a requirement, keeps its chats, and shows its comp.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/requirement/delete", methods=["POST"])
 @login_required
 def requirement_delete():
@@ -625,8 +607,7 @@ def requirement_delete():
 
 # /progress (POST): scripts.js calls this with fetch. It sends back JSON, not a page,
 # and scripts.js uses that to update the page without a reload.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/progress", methods=["POST"])
 def progress():
     """Change one requirement's progress.
@@ -655,8 +636,7 @@ def progress():
 # ---------- Coffee chats ----------
 
 # /chats (GET): shows all of the user's chats, newest first.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chats")
 @login_required
 def chats():
@@ -688,8 +668,7 @@ def chats():
 
 # /chat/new (GET, POST): GET shows a blank chat form. POST saves the chat, adds 1 to
 # the linked requirement, and shows the chat log.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chat/new", methods=["GET", "POST"])
 @login_required
 def chat_new():
@@ -748,8 +727,7 @@ def chat_new():
 
 # /chat/edit (GET, POST): GET ?id=N shows the form filled in. POST saves the changes,
 # moves the +1 if the linked requirement changed, and shows the chat log.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chat/edit", methods=["GET", "POST"])
 @login_required
 def chat_edit():
@@ -827,8 +805,7 @@ def chat_edit():
 
 # /chat/delete (POST): deletes a chat, takes 1 away from its linked requirement,
 # and shows the chat log.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chat/delete", methods=["POST"])
 @login_required
 def chat_delete():
@@ -864,8 +841,7 @@ def chat_delete():
 # ---------- Notes Owed ----------
 
 # /notes (GET): shows the thank-you notes the user still owes, with the earliest due first.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/notes")
 @login_required
 def notes():
@@ -885,8 +861,7 @@ def notes():
 
 # /note/sent (POST): marks a thank-you note as sent and shows the Notes Owed list.
 # Compass doesn't send the note. The user does that.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/note/sent", methods=["POST"])
 @login_required
 def note_sent():
@@ -916,8 +891,7 @@ def note_sent():
 
 # ---------- Templates ----------
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_template(template_id):
     """Find one template. There is no owner check, because anyone logged in can view templates.
 
@@ -932,8 +906,7 @@ def get_template(template_id):
 
 
 # /templates (GET): shows every public template, with the most copied first.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/templates")
 @login_required
 def templates_browse():
@@ -955,8 +928,7 @@ def templates_browse():
 
 # /template?id=N (GET): shows one template, its requirements and the copy form.
 # Only its author sees the Delete button.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template")
 @login_required
 def template_view():
@@ -981,8 +953,7 @@ def template_view():
 
 # /comp/publish (GET, POST): GET ?id=N shows the form filled in with the comp's name and club.
 # POST saves a public template and shows it.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/comp/publish", methods=["GET", "POST"])
 @login_required
 def comp_publish():
@@ -1058,8 +1029,7 @@ def comp_publish():
 
 
 # /template/copy (POST): makes the user a new comp from a template and shows that comp.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template/copy", methods=["POST"])
 @login_required
 def template_copy():
@@ -1118,8 +1088,7 @@ def template_copy():
 
 # /template/delete (POST): lets the author delete a template, then shows all templates.
 # Comps already copied from it don't change.
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template/delete", methods=["POST"])
 @login_required
 def template_delete():

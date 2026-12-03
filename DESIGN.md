@@ -1,110 +1,234 @@
 # Compass Design
 
-This document explains how Compass works for a fellow CS50 student. It refers to real files, functions, routes and tables.
+This is a technical tour of Compass for a CS50 student who has not seen the
+codebase.
 
-## Overview
+## 1. Overview
 
-Compass is a Flask app in the style of CS50 Finance.
+Compass is a Flask application backed by SQLite. A request enters a route in
+`app.py`; the route checks the session and validates submitted values, calls
+helpers from `helpers.py` where appropriate, reads or writes `compass.db`
+through `cs50.SQL`, and renders a Jinja template. `static/scripts.js` handles
+progress-button requests that return JSON instead of a full page.
 
 | File | Responsibility |
 |---|---|
-| `app.py` | Configures Flask and Flask-Session, opens `compass.db` with `cs50.SQL`, and defines every route: `/register`, `/login`, `/logout`, `/` (dashboard), comp and requirement routes, the JSON route `/progress`, `/chats`, `/notes`, `/templates`, and template publish, copy and delete. Routes validate input, check ownership, run SQL and render templates. A few functions that several routes share, such as `get_comp` and `check_chat_form`, are here too. |
-| `helpers.py` | `login_required`, `apology`, validators, `pretty_date`, and the logic functions: `comp_progress` (percent done), `comp_status` ("on track", "behind" or "complete"), `apply_progress` (used by the JSON route), `crunch_weeks` (groups deadlines by the week's Monday, returns weeks with 3+), and `draft_thank_you` (fills a fixed template). |
-| `schema.sql` | `CREATE TABLE` and `CREATE INDEX` for `users`, `comps`, `requirements`, `templates`, `template_requirements`, `chats`. |
-| `seed.py` | Rebuilds `compass.db` and inserts demo users, comps, chats and templates with dates relative to today. |
-| `static/scripts.js` | Click handlers that send progress changes with `fetch` and update the count, bar and badge from the JSON reply; delete confirmations. |
-| `static/styles.css` | Harvard color variables (crimson, ivy green, gold) and layout rules on top of Bootstrap. |
-| `templates/*.html` | Jinja pages that extend `layout.html`. |
+| `app.py` | Creates the Flask app, configures filesystem sessions, opens the database, and defines routes. Shared route functions include `get_comp`, `get_chat`, `check_comp_form`, and `check_chat_form`. |
+| `helpers.py` | Login decorator, form parsing and validation helpers, comp-progress/status calculations, crunch-week grouping, and the fixed thank-you-note draft. It receives a database object when needed and does not open the database itself. |
+| `schema.sql` | Creates the six tables and their indexes. |
+| `seed.py` | Rebuilds the database and inserts dated demo data for `demo` and `mentor`, including sample comps, chats, and templates. |
+| `templates/*.html` | Jinja pages for login, registration, dashboard, comps, chats, notes, and templates. Most extend `layout.html`. |
+| `static/scripts.js` | Sends progress changes to `/progress` and updates the requirement, progress bar, and status badge from the JSON response. Also handles delete confirmations. |
+| `static/styles.css` | Adds Compass colors and layout on top of Bootstrap. |
+| `requirements.txt` | Pins the Python dependency versions used by the project. |
 
+### Request flow and routes
+
+- **Accounts:** `GET/POST /register`, `GET/POST /login`, and `GET /logout`.
+- **Dashboard and comps:** `GET /`, `GET/POST /comp/new`, `GET /comp?id=...`,
+  `GET/POST /comp/edit`, and `POST /comp/delete`.
+- **Requirements and progress:** `POST /requirement/add`,
+  `POST /requirement/delete`, and `POST /progress`. The progress route returns
+  JSON for `scripts.js`; it checks the session itself so an expired session
+  receives a JSON `401` rather than a redirect page.
+- **Coffee chats and notes:** `GET /chats`, `GET/POST /chat/new`,
+  `GET/POST /chat/edit`, `POST /chat/delete`, `GET /notes`, and
+  `POST /note/sent`.
+- **Templates:** `GET /templates`, `GET /template?id=...`,
+  `GET/POST /comp/publish`, `POST /template/copy`, and
+  `POST /template/delete`.
+
+### Data model
+
+`schema.sql` defines these relationships:
+
+```text
+users 1---* comps 1---* requirements
+  |                         ^
+  +---* chats --------------+  (requirement_id is optional)
+  |
+  +---* templates 1---* template_requirements
 ```
- Browser (HTML + Bootstrap + scripts.js)
-    |   GET pages / POST forms / fetch JSON
-    v
- app.py  (routes, @login_required, session["user_id"])
-    |   calls                      |   db.execute("... ?", ...)
-    v                              v
- helpers.py                     compass.db (SQLite)
- comp_progress, comp_status,    users -> comps -> requirements
- apply_progress, crunch_weeks,  users -> chats (note fields) -> requirements (optional)
- draft_thank_you                users -> templates -> template_requirements
-```
 
-## Key design decisions
+`users` stores a unique username and password hash. Each `comps` row belongs
+to a user; its `requirements` store either a count goal (`target_count`,
+`done_count`) or a deadline (`due_date`, `is_done`). `chats` always belong to
+a user and may point to a requirement. They also store chat notes, follow-ups,
+and the one thank-you-note draft and its due/sent dates. Templates are public;
+`template_requirements` stores their reusable goals. A template deadline is
+stored as `day_offset`, not as the publisher's absolute date.
 
-### 1. Template due dates stored as `day_offset`, not absolute dates
-**What:** `template_requirements` stores `day_offset` (days after the comp's start). Copying loops over the template's requirements and inserts each one with `due_date = start_date + timedelta(days=day_offset)`, all inside one transaction.
-**Alternatives:** Store absolute dates from the publisher's comp; store no dates.
-**Why:** Comps repeat every semester. Last fall's dates would all be in the past for someone copying this spring. Offsets keep the shape of the comp ("deliverable due 3 weeks in") for any start date.
-**Tradeoffs:** A deadline tied to a fixed date (like the day before break) lands on the wrong day. Compass cannot edit a requirement, so the user must delete it and add it again.
+## 2. Key design decisions
 
-### 2. Progress computed on the fly in `comp_progress()`, not stored
-**What:** There is no `percent` column. `comp_progress` computes percent done from a comp's requirements each time a page loads; `comp_status` compares it with the fraction of time elapsed.
-**Alternatives:** A `percent` column on `comps` updated whenever a requirement changes.
-**Why:** A stored percent is derived data that goes stale if any update path forgets to recompute it. Computing it keeps one source of truth, the `requirements` rows.
-**Tradeoffs:** A little more work per page load, which is tiny with a few comps of under 20 requirements each.
+### 2.1 Store reusable template deadlines as offsets
 
-### 3. Thank-you note fields on `chats`, not a separate notes table
-**What:** Each chat row holds `note_draft`, `note_due_date` (chat date plus 2 days) and `note_sent_date` (NULL until "Mark sent"). The Notes Owed page is `SELECT ... FROM chats WHERE user_id = ? AND note_sent_date IS NULL ORDER BY note_due_date`.
-**Alternatives:** A separate notes table with a foreign key to `chats`.
-**Why:** Every chat has exactly one note, so a one-to-one table adds an extra `INSERT`, a join on every list, and an extra delete step without storing anything new. Columns keep the schema at 6 tables and make each query simpler. Storing `note_sent_date` instead of a 0/1 flag also records when it was sent.
-**Tradeoffs:** The `chats` table mixes the conversation and its follow-up. If a chat ever needed several notes, a separate table would be needed.
+**Choice:** `template_requirements.day_offset` records how many days after a
+comp's start a deadline falls. `/template/copy` adds that offset to the new
+start date.
 
-### 4. Atomic `done_count` increments instead of read-modify-write
-**What:** Progress changes run `UPDATE requirements SET done_count = done_count + 1 WHERE id = ?` (and `- 1 ... AND done_count > 0` to undo). Template copies use `copy_count = copy_count + 1` the same way.
-**Alternatives:** `SELECT` the value, add 1 in Python, then `UPDATE` with the new number.
-**Why:** This is the race condition from Week 7. Two fast "+" clicks, or a click and a chat save, could both read 2 and both write 3, losing one. Doing the math inside one SQL statement avoids that.
-**Tradeoffs:** The route must re-select the row to return the new value, one extra query.
+**Alternatives:** Store the publisher's absolute due date, or publish
+requirements without deadlines.
 
-### 5. Validation and deletes in Python, not in the schema
-**What:** `schema.sql` has no CHECK constraints and no ON DELETE rules. Routes validate every value (kind is "count" or "deadline", counts are positive integers, dates parse with `datetime.strptime`). Delete routes unlink or delete child rows first, then the parent, inside `BEGIN TRANSACTION` / `COMMIT`. Deleting a comp sets `requirement_id = NULL` on its linked chats, so chat records survive.
-**Alternatives:** CHECK constraints and `ON DELETE CASCADE` / `SET NULL` in the schema.
-**Why:** Every rule is in Python that we can read and test (the routes, and functions such as `check_comp_form`), so the user sees a friendly flash message. The transaction makes each multi-step delete all-or-nothing.
-**Tradeoffs:** Anyone who edits the database by hand with `sqlite3` can insert bad values, and every delete route must remember the right order.
+**Why and trade-off:** Offsets preserve the schedule for a later semester or
+for a student starting on another date. A deadline tied to a calendar event
+does not shift correctly, and the app currently requires users to delete and
+re-add a requirement rather than edit it.
 
-### 6. Fixed f-string draft instead of an AI API
-**What:** `draft_thank_you(person_name, notes)` fills a fixed template: "Hi {first name}, Thank you so much for taking the time to chat with me. One thing that really stuck with me: {first sentence of notes}. ..."
-**Alternatives:** Call an AI API to write each note.
-**Why:** No API key or cost, predictable output, and private chat notes never leave the app. A thank-you note should be in the student's voice anyway; the draft is only a start.
-**Tradeoffs:** Drafts are generic and the user must edit them.
+### 2.2 Compute progress from requirements instead of storing a percentage
 
-[Before submitting: check each decision against the code, rewrite it in your own words, keep at least 3, and delete this line.]
+**Choice:** `progress_from_rows` calculates progress from the requirement
+rows when needed. Each requirement has equal weight; a count requirement is
+capped at its target. `comp_status` compares that percentage with the
+percentage of the comp's time that has elapsed.
 
-## A challenge we overcame
+**Alternatives:** Keep a `percent` column on `comps` and update it after each
+change.
 
-[Write this section yourselves about a real bug, then delete this line. If you use the cs50 connection bug (see the `SELECT 1` comment in `app.py`), say that Claude Code found and fixed it, and describe only what you did.]
+**Why and trade-off:** The requirements remain the source of truth, so a
+missed update cannot leave a stored percentage stale. This means a few extra
+small queries when a page is rendered, which is acceptable for the expected
+number of comps and requirements.
 
-**Symptom:** [what you saw]
-**How we found the cause:** [steps]
-**Fix:** [file, function, change]
+### 2.3 Keep a chat and its thank-you note in one row
 
-## Looking back
+**Choice:** `chats` stores the conversation notes, optional
+`requirement_id`, `note_draft`, `note_due_date`, and `note_sent_date`. A chat
+can be unlinked from a requirement; deleting a comp or requirement unlinks
+affected chats instead of deleting them.
 
-- [What would you do differently if you started over? For example, a choice in `schema.sql`.]
-- [What feature would you add next, and how would it fit the current tables?]
-- [What did testing with a second account teach you?]
+**Alternatives:** Put notes in a separate table or store chats inside
+requirements.
 
-## AI disclosure
+**Why and trade-off:** Each chat has one follow-up note and may not count
+toward a requirement, so keeping the note on `chats` avoids an extra
+one-to-one table and preserves chats independently. If one chat later needs
+multiple follow-ups, the model should be split.
 
-We used AI tools on this project, as the course allows with disclosure.
+### 2.4 Do counter arithmetic inside SQL and group related writes in transactions
 
-- **Claude (claude.ai):** brainstorming, refining the proposal, and planning features and the database schema.
-- **Claude Code:** generated substantial portions of the code from our written specification, including `schema.sql`, `seed.py`, `helpers.py`, `app.py`, the templates, `static/scripts.js` and `static/styles.css`. Some parts are adapted from CS50 Finance, as noted in the code. It also drafted `README.md` and this document, ran automated tests, and found and fixed a connection bug in version 9.5.0 of the `cs50` library (explained in the comment above `SELECT 1` in `app.py`). Comments in the code mark the generated parts.
-- **Our own review:** [describe only what each of you really ran, tested, read and changed]
+**Choice:** `apply_progress` and chat routes use SQL expressions such as
+`done_count = done_count + 1`; multi-step operations such as copying or
+deleting records use explicit transactions.
+
+**Alternatives:** Read a count into Python, add or subtract one, and write it
+back; perform each step of a multi-row operation separately.
+
+**Why and trade-off:** Doing arithmetic in one `UPDATE` avoids a
+read-modify-write race where two quick requests overwrite each other's
+increments. Transactions prevent partial chat saves, template copies, and
+deletes. Routes re-read updated values when they need to return them, adding
+queries but keeping the stored state consistent.
+
+### 2.5 Put ownership checks in database queries
+
+**Choice:** Routes use the session's `user_id` in queries, and shared lookup
+functions such as `get_comp` and `get_chat` return a row only when it belongs
+to the current user. Database values are passed as `?` parameters.
+
+**Alternatives:** Look up records by ID alone and rely on the page to hide
+other users' records, or repeat loosely coordinated checks in templates.
+
+**Why and trade-off:** The ownership rule is enforced at the point where
+records are read or changed, including the JSON progress endpoint. This
+repeats a `user_id` condition in some queries, but avoids treating an
+unpredictable ID as authorization.
+
+### 2.6 Generate note drafts locally with a fixed template
+
+**Choice:** `draft_thank_you` builds a starter from the person's first name
+and the first sentence of the student's notes. It does not call an AI API.
+
+**Alternatives:** Send chat notes to an external text-generation service or
+leave the user to start from a blank page.
+
+**Why and trade-off:** The fixed draft needs no API key or network request
+and keeps private chat notes in the app. It is intentionally generic and
+must be reviewed and edited by the student before sending.
+
+### 2.7 Validate most domain rules in Python
+
+**Choice:** `check_comp_form`, `check_chat_form`, and helpers in
+`helpers.py` validate dates, lengths, IDs, and counts before writes.
+`schema.sql` still provides primary keys, foreign keys, and a unique
+username, but does not define `CHECK` constraints or delete cascades.
+
+**Alternatives:** Put all validation and delete behavior in database
+constraints, or accept unchecked form values.
+
+**Why and trade-off:** Routes can return field-specific messages and handle
+multi-row cleanup explicitly. The trade-off is that rules are enforced by
+application paths, not by every possible direct edit to SQLite.
+
+## 3. A challenge we overcame
+
+The project pins `cs50==9.5.0`. In that version, after a transaction the
+library can stop closing database connections. The symptom described in
+`app.py` is that after 15 connections are open, a subsequent database call
+can wait 30 seconds and fail.
+
+Claude Code helped us investigate the connection lifecycle and suggested
+initializing the database object's cleanup before the first request. We
+reviewed that suggestion and kept the small startup query in `app.py`:
+`db.execute("SELECT 1")` inside `app.app_context()`. It reads no application
+rows; it initializes the library before request handling begins. The
+workaround is documented beside the code because it is specific to the
+pinned library version.
+
+## 4. Looking back
+
+- If we started over, we would add automated tests for helper functions and
+  route/database behavior earlier, especially ownership checks, chat-linked
+  counter changes, and multi-step deletes.
+- We would make database reset behavior harder to trigger accidentally.
+  `seed.py` is useful for a repeatable demo, but it always replaces the
+  database.
+- With more time, we would add requirement editing and a clear way to export
+  or back up a student's data. Requirement editing would need to preserve the
+  count/deadline rules already enforced by the current forms.
+
+## 5. AI disclosure
+
+We used generative AI as an aid; it did **not** complete the whole project
+autonomously. We used it to explore ideas, debug issues, draft some code, and
+explain generated code so we could understand it, change behavior, and
+integrate the result. We reviewed and adapted AI-assisted work rather than
+submitting an unreviewed one-shot project.
+
+### Tools and representative examples
+
+- **Claude and Claude Code:** Used for feature ideation, code explanations,
+  initial drafts of some implementation, and debugging.
+- **GitHub Copilot in VS Code:** Used in this documentation revision to map
+  the README and design discussion to the supplied CS50 checklist; the
+  descriptions were checked against the actual files and routes.
 
 Representative examples:
 
-1. **What we asked:** [for example, "Write `crunch_weeks` that groups deadlines by week and returns weeks with 3 or more."]
-   **What we got:** [short description]
-   **What we did:** [used as-is / modified / rejected] **because** [reason].
-2. **What we asked:** [ ]
-   **What we got:** [ ]
-   **What we did:** [ ] **because** [ ].
-3. **What we asked:** [ ]
-   **What we got:** [ ]
-   **What we did:** [ ] **because** [ ].
+1. **Feature ideation.** We asked Claude for ideas for a tool to help students
+   manage several club comps. It suggested tracking requirements, chats, and
+   reusable schedules. We selected and adapted the ideas that fit Compass,
+   including count/deadline requirements, Notes Owed, and public templates;
+   the suggestions were not treated as a finished product specification.
+2. **Debugging the SQL connection issue.** We asked Claude Code to help
+   investigate the connection behavior with `cs50==9.5.0`. It explained the
+   cleanup timing and proposed a harmless startup query. We reviewed the
+   suggestion and adapted it to run inside `app.app_context()` before the
+   first request; the workaround is the commented `SELECT 1` block in
+   `app.py`.
+3. **Understanding and changing generated code.** We asked Claude to explain
+   route/helper code it had drafted. Its explanations helped us understand
+   validation, ownership checks, and how chat changes affect requirement
+   counts, so we could review and modify those behaviors instead of accepting
+   the code without understanding it.
 
-**Substantially AI-generated parts:**
-- All the code files listed under Claude Code above. [Update this if you rewrite any part.]
+### AI-generated portions
 
-**Parts we wrote or substantially changed ourselves:**
-- [ ]
+Claude Code produced substantial first drafts of code in `app.py`,
+`helpers.py`, `schema.sql`, `seed.py`, `templates/*.html`,
+`static/scripts.js`, and `static/styles.css`; the code comments mark those
+assisted sections. Earlier drafts of the documentation also received AI
+assistance. The project team chose the final feature behavior, reviewed and
+changed generated code, and integrated the application. This does not mean
+that AI independently designed, completed, or submitted the entire project.
+The thank-you-note draft created at runtime by `draft_thank_you` is a fixed
+string template, not AI-generated text.

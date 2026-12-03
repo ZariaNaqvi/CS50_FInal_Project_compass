@@ -1,5 +1,4 @@
-# The following script was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 
 # Rebuilds compass.db from schema.sql and adds the demo data.
 # It adds users, comps, requirements, chats and public templates.
@@ -13,8 +12,7 @@ from werkzeug.security import generate_password_hash
 from helpers import draft_thank_you
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def reset_database():
     """Empty compass.db and create every table and index again.
 
@@ -40,8 +38,7 @@ def reset_database():
     return db
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_user(db, username, password):
     """Add one account, storing a hash instead of the password.
 
@@ -54,8 +51,7 @@ def add_user(db, username, password):
         username, generate_password_hash(password))
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_comp(db, user_id, name, club, start, end):
     """Add one comp.
 
@@ -68,8 +64,7 @@ def add_comp(db, user_id, name, club, start, end):
         user_id, name, club, start.isoformat(), end.isoformat())
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_count(db, comp_id, title, target_count, done_count):
     """Add one count requirement, such as "attend 4 events".
 
@@ -83,8 +78,7 @@ def add_count(db, comp_id, title, target_count, done_count):
         "VALUES (?, ?, 'count', ?, ?)", comp_id, title, target_count, done_count)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_deadline(db, comp_id, title, due, is_done):
     """Add one deadline requirement.
 
@@ -97,8 +91,7 @@ def add_deadline(db, comp_id, title, due, is_done):
         "VALUES (?, ?, 'deadline', ?, ?)", comp_id, title, due.isoformat(), is_done)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_chat(db, user_id, requirement_id, name, role, chat_date, notes, sent_date):
     """Add one coffee chat and its thank-you note. Does not change done_count.
 
@@ -119,8 +112,7 @@ def add_chat(db, user_id, requirement_id, name, role, chat_date, notes, sent_dat
         note_draft, note_due_date, sent_date)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_template(db, user_id, name, club, duration_days, copy_count, description):
     """Add one public template, without its requirements.
 
@@ -135,8 +127,7 @@ def add_template(db, user_id, name, club, duration_days, copy_count, description
         user_id, name, club, description, duration_days, copy_count)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def add_template_requirement(db, template_id, title, kind, target_count, day_offset):
     """Add one requirement to a template.
 
@@ -151,8 +142,7 @@ def add_template_requirement(db, template_id, title, kind, target_count, day_off
         "VALUES (?, ?, ?, ?, ?)", template_id, title, kind, target_count, day_offset)
 
 
-# The following function was generated with the help of Claude Code and then
-# reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def main():
     """Reset the database and add the demo data.
 

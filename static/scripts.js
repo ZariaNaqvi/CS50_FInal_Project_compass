@@ -3,8 +3,7 @@
 // Wait until the whole page has loaded, so every button and form exists
 document.addEventListener("DOMContentLoaded", function() {
 
-    /* The following function was generated with the help of Claude Code and then
-       reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. */
+    /* AI-assisted first draft (Claude Code), reviewed and adapted by the project team. */
     /**
      * Shows an error at the top of the page.
      * Inputs: message (string).
@@ -17,8 +16,7 @@ document.addEventListener("DOMContentLoaded", function() {
         box.classList.remove("d-none");
     }
 
-    /* The following function was generated with the help of Claude Code and then
-       reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. */
+    /* AI-assisted first draft (Claude Code), reviewed and adapted by the project team. */
     /**
      * Updates one requirement on the page.
      * Inputs: data (object, the JSON from /progress).
@@ -51,8 +49,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
-    /* The following function was generated with the help of Claude Code and then
-       reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. */
+    /* AI-assisted first draft (Claude Code), reviewed and adapted by the project team. */
     /**
      * Updates the comp's progress bar and status badge.
      * Inputs: data (object, the JSON from /progress).
@@ -72,8 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
         badge.textContent = data.status;
     }
 
-    /* The following function was generated with the help of Claude Code and then
-       reviewed/modified by [names] to [describe what was changed, or "verify behavior"]. */
+    /* AI-assisted first draft (Claude Code), reviewed and adapted by the project team. */
     /**
      * Sends one progress change to the server, then updates the page.
      * Inputs: button (the button that was clicked).

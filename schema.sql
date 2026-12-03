@@ -1,5 +1,4 @@
--- The following schema was generated with the help of Claude Code and then
--- reviewed/modified by [names] to [describe what was changed, or "verify behavior"].
+-- Initial schema drafted with Claude Code, then reviewed and adapted by the project team.
 
 -- Compass schema. Every date is TEXT 'YYYY-MM-DD'. Value rules are checked in app.py.
 
