@@ -376,8 +376,8 @@ def week():
         session["user_id"], today.isoformat(), week_end.isoformat()
     )
 
-    # this is temporary, and it is to show the raw data to check if the query works
-    return str(deadlines)
+    # Now, week.html has to be filled with the deadlines for this week (inspo from Finance pset)
+    return render_template("week.html", deadlines=deadlines)
 
 # ---------- Comps ----------
 
