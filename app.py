@@ -358,6 +358,27 @@ def index():
                            weeks=crunch_weeks(db, session["user_id"]), notes_owed=notes_owed)
 
 
+
+# /week (GET): this shows everything that is due in the next 7 days (1 week) across all of the different comps
+@app.route("/week")
+@login_required
+def week():
+    """Show the unfinished deadlines for this week."""
+
+    today = date.today() # gets today's date
+    week_end = today + timedelta(days=6)  #this adds 6 days to today, so covers the entire week
+    deadlines = db.execute(
+        "SELECT title, due_date FROM requirements "
+        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) " # nested quiery to find requirements with comp_ids in that list
+        # leaves user_id with a question mark so its "malleable" to what the specific case
+        "AND kind = 'deadline' AND is_done = 0 AND due_date >= ? AND due_date <= ? "
+        "ORDER BY due_date", # This is to put the soonest deadline first, which makes sense for a deadline page
+        session["user_id"], today.isoformat(), week_end.isoformat()
+    )
+
+    # this is temporary, and it is to show the raw data to check if the query works
+    return str(deadlines)
+
 # ---------- Comps ----------
 
 # /comp/new (GET, POST): GET shows a blank comp form. POST saves the comp and shows its page.
