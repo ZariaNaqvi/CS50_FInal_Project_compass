@@ -410,6 +410,49 @@ def week_done():
     flash("Marked done.", "success")
     return redirect("/week")
 
+# Now, we are adding /calendar.ics (GET): downloads all of the unfinished deadlines as a calendar file, which is an (.ics)
+# this is something that Apple/Google calendar can import, which is just plain text in a set format that works for calendars
+@app.route("/calendar.ics")
+@login_required
+def calendar_file():
+    """Downloads all of the unfinished deadline that the user has as a calendar file for real-world efficiency"""
+
+    # This is the exact same nested query structure that was used in week() altered to have all of the unfinished deadlines
+    unfinished_deadlines = db.execute(
+            "SELECT id, title, due_date FROM requirements "
+            "WHERE comp_id IN (SELECT id FROM comps WHERE user_id =?) "
+            "AND kind = 'deadline' AND is_done = 0 "
+            "ORDER BY due_date",
+            session["user_id"]
+        )
+    # All of the previous logic was from my nested query in week(), but the .ics calendar format and all of the following is using the help of AI
+    # All of the following work is an AI-assisted draft that was reviewed, expanded, and slightly modified, as we were not taught this in the scope of the class
+    stamp = date.today().strftime("%Y%m%d") # this presents today as a YYYYMMDD format that calendars use
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compass//EN"] # this is a file header that was syntax I needed Claude for
+
+    for each_deadline in unfinished_deadlines:
+        title = each_deadline["title"].replace(",", "\\,").replace(";", "\\;")
+        lines += ["BEGIN:VEVENT",
+                  f"UID:compass-{each_deadline['id']}@compass",
+                  f"DTSTAMP:{stamp}T000000Z",
+                  f"DTSTART;VALUE=DATE:{each_deadline['due_date'].replace('-', '')}",
+                  f"SUMMARY:{title}",
+                  "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    # The above part is from Claude
+
+    # This glues all the lines from above into one big string
+    # .ics files use \r\n after each one
+    final_text = ""
+    for each_line in lines:
+        final_text += each_line + "\r\n"
+    # The above logic was mine, but the below is still my logic using Claude's syntax
+    headers = {"Content-Type": "text/calendar", "Content-Disposition": "attachment; filename=compass-deadlines.ics"}
+
+    return final_text, 200, headers
+# This returns body then status code, which we learned in the Finance pset with apology()
+# The new part which was the headers was inspired by Claude to make it download as an ics file
+
 # ---------- Comps ----------
 
 # /comp/new (GET, POST): GET shows a blank comp form. POST saves the comp and shows its page.
