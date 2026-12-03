@@ -368,7 +368,7 @@ def week():
     today = date.today() # gets today's date
     week_end = today + timedelta(days=6)  #this adds 6 days to today, so covers the entire week
     deadlines = db.execute(
-        "SELECT title, due_date FROM requirements "
+        "SELECT id, title, due_date FROM requirements "
         "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) " # nested quiery to find requirements with comp_ids in that list
         # leaves user_id with a question mark so its "malleable" to what the specific case
         "AND kind = 'deadline' AND is_done = 0 AND due_date >= ? AND due_date <= ? "
@@ -376,8 +376,39 @@ def week():
         session["user_id"], today.isoformat(), week_end.isoformat()
     )
 
+    # This is all the unfinished deadlines who already have a due date that has passed (before today)
+    overdue = db.execute(
+        "SELECT id, title, due_date FROM requirements "
+        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id =?) "
+        "AND kind = 'deadline' AND is_done = 0 AND due_date < ? "
+        "ORDER BY due_date",
+        session["user_id"], today.isoformat()
+    )
     # Now, week.html has to be filled with the deadlines for this week (inspo from Finance pset)
-    return render_template("week.html", deadlines=deadlines)
+    return render_template("week.html", deadlines=deadlines, overdue=overdue)
+
+
+# this runs and codes for a "Mark Done" button on the This Week's Deadlines page
+# It reads which deadline was clicked, checks to ensure it belongs to the user that's logged-in
+# Then, it goes to the database and marks it done, then sends user back to /week
+# Inspo is "Mark sent" button on Notes Owed and Finance Pset
+@app.route("/week/done", methods=["POST"]) # This ensures that it only runs when a form sends something here
+@login_required
+def week_done():
+    """Marks the deadline clicked as finished."""
+
+    request_id = request.form.get("id")
+
+    db.execute(
+        "UPDATE requirements SET is_done = 1 "
+        "WHERE id = ? AND kind = 'deadline' AND comp_id IN (SELECT id FROM comps WHERE user_id = ?)",
+        request_id, session["user_id"]
+    )
+    # This sets the deadline to done, only if it is also in my comps
+
+    # Need to show a message so they know if it worked or not
+    flash("Marked done.", "success")
+    return redirect("/week")
 
 # ---------- Comps ----------
 

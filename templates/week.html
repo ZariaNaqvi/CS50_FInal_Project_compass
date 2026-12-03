@@ -4,7 +4,39 @@
 
 {% block main %}
     <h1 class ="mb-3">This Week's Deadlines</h1>
+    {% if overdue %} {# This skips the whole section if nothing is overdue, and this is inspo from the Jinja section in our pset/Week 9 work #}
+        <h2 class ="h4">Overdue</h2>
+        <table class ="table">
+            <thead>
+                <tr>
+                    <th>Was Due</th>
+                    <th>Deadline</th>
+                    <th></th> {# Adds an extra column to each table #}
+                </tr>
+            </thead>
 
+            <tbody>
+                {% for each_overdue_deadline in overdue %}
+                    <tr>
+                        <td>{{ each_overdue_deadline.due_date | pretty_date }}</td>
+                        <td>{{ each_overdue_deadline.title }}</td>
+                        <td>
+                            {# Here, I'm adding a tiny form that when clicked, sends the id of this deadline to /week/done #}
+                            <form action="/week/done" method="post">
+                                <input name="id" type="hidden" value="{{ each_overdue_deadline.id }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Mark done</button>
+                                {# The inspo for this button and form is a couple Boostrap classes, and past psets that use POSTS to route, and forms in lectures #}
+                                {# Had to find something like type="hidden" to make sure it wasn't displayed, but was held implicitly #}
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <hr>
+    <h2 class="h4">Due This Week</h2>
     {% if not deadlines %}
         <p>Nothing is due in the next 7 days (1 week).</p>
     {% else %}
@@ -13,6 +45,7 @@
                 <tr>
                     <th>Due</th>
                     <th>Deadline</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -21,6 +54,12 @@
                         <td>{{ each_deadline.due_date | pretty_date }}</td> 
                         {# This prints out a specific date and goes through a filter to beautify it#}
                         <td>{{ each_deadline.title }}</td>
+                        <td>
+                            <form action="/week/done" method="post">
+                                <input name="id" type="hidden" value="{{ each_deadline.id }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Mark done</button>
+                            </form>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
