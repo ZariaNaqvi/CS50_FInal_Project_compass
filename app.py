@@ -257,7 +257,7 @@ def register():
         # Add the user, storing a hash instead of the password
         user_id = db.execute(
             "INSERT INTO users (username, hash) VALUES (?, ?)",
-            username, generate_password_hash(password))
+            username, generate_password_hash(password, method="pbkdf2:sha256"))
     except ValueError:
         # Someone took the name after our check, so the UNIQUE rule rejected this INSERT
         flash("That username is taken.", "danger")

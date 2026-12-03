@@ -48,7 +48,7 @@ def add_user(db, username, password):
     # Add one row to users. After an INSERT, db.execute returns the new row's id.
     return db.execute(
         "INSERT INTO users (username, hash) VALUES (?, ?)",
-        username, generate_password_hash(password))
+        username, generate_password_hash(password, method="pbkdf2:sha256"))
 
 
 # AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
