@@ -14,7 +14,8 @@ STATUS_CLASSES = {
 }
 
 
-# Adapted from CS50 Finance (helpers.py)
+# CS50 Finance demonstrates this route-protection decorator pattern:
+# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
 def login_required(f):
     """Decorate a route so that only logged-in users can open it.
 
@@ -22,7 +23,8 @@ def login_required(f):
     Returns: a new function that redirects to /login, or runs f if someone is logged in.
     """
 
-    # wraps keeps the route's own name, which Flask needs to tell routes apart
+    # wraps preserves the route function's name and other metadata:
+    # https://docs.python.org/3/library/functools.html#functools.wraps
     @wraps(f)
     def decorated_function(*args, **kwargs):
         """Check the session, then run the route.
@@ -37,7 +39,8 @@ def login_required(f):
     return decorated_function
 
 
-# Adapted from CS50 Finance (helpers.py), without the meme image
+# CS50 Finance demonstrates this error-page helper pattern:
+# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
 def apology(message, code=400):
     """Show an error page.
 

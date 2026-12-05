@@ -46,6 +46,8 @@ def add_user(db, username, password):
     Returns: the new user's id (int).
     """
     # Add one row to users. After an INSERT, db.execute returns the new row's id.
+    # Explicit PBKDF2 works on Python versions without hashlib.scrypt:
+    # https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.generate_password_hash
     return db.execute(
         "INSERT INTO users (username, hash) VALUES (?, ?)",
         username, generate_password_hash(password, method="pbkdf2:sha256"))

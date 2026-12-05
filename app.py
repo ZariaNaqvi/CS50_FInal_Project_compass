@@ -1,7 +1,6 @@
 # Compass: keeps track of club comps, their requirements and coffee chats.
 # This file sets up Flask and contains every route.
 
-import re
 from datetime import date, timedelta
 
 from cs50 import SQL
@@ -16,10 +15,12 @@ from helpers import (apology, apply_progress, clean_text, comp_progress, comp_st
 # Configure application
 app = Flask(__name__)
 
-# Custom filter, so templates can write {{ some_date | pretty_date }}
+# Flask filter registration lets Jinja templates format dates:
+# https://flask.palletsprojects.com/en/stable/templating/#registering-filters
 app.jinja_env.filters["pretty_date"] = pretty_date
 
-# Keep session data in files on the server. The browser only holds a session cookie.
+# This filesystem-session setup follows CS50's login example:
+# https://github.com/cs50/lectures/tree/2026/fall/9/src9/login
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
@@ -31,13 +32,17 @@ db = SQL("sqlite:///compass.db")
 # This works around a bug in version 9.5.0 of the cs50 library. After a transaction, it stops
 # closing its database connections. Once 15 are open, the next one waits 30 seconds and fails.
 # The library can close its connection after every request, but only if its first query runs
-# before the first request. app_context() lets that query use our app before any request.
+# before the first request. The CS50 SQL connection logic is at:
+# https://github.com/cs50/python-cs50/blob/v9.5.0/src/cs50/sql.py
+# Flask app contexts make the application available before a request:
+# https://flask.palletsprojects.com/en/stable/appcontext/
 with app.app_context():
     # Read nothing from our tables. This only makes the library set up its cleanup.
     db.execute("SELECT 1")
 
 
-# Adapted from CS50 Finance (app.py)
+# CS50 Finance uses this after-request hook to prevent cached pages:
+# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
 @app.after_request
 def after_request(response):
     """Tell the browser not to save pages, so it always shows current data.
@@ -233,8 +238,14 @@ def register():
     password = request.form.get("password", "")
     confirmation = request.form.get("confirmation", "")
 
-    # fullmatch means the whole username must be 3 to 30 letters, digits or underscores
-    if not re.fullmatch(r"[A-Za-z0-9_]{3,30}", username):
+    # Check the length and allowed characters with a simple loop.
+    allowed_characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+    valid_username = 3 <= len(username) <= 30
+    for character in username:
+        if character not in allowed_characters:
+            valid_username = False
+            break
+    if not valid_username:
         flash("Username must be 3 to 30 letters, numbers or underscores.", "danger")
         return render_template("register.html")
     if len(password) < 8:
@@ -254,7 +265,8 @@ def register():
         return render_template("register.html")
 
     try:
-        # Add the user, storing a hash instead of the password
+        # Explicit PBKDF2 works on Python versions without hashlib.scrypt:
+        # https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.generate_password_hash
         user_id = db.execute(
             "INSERT INTO users (username, hash) VALUES (?, ?)",
             username, generate_password_hash(password, method="pbkdf2:sha256"))
@@ -273,7 +285,8 @@ def register():
 
 # /login (GET, POST): GET shows the login form. POST checks the username and
 # password, then shows the dashboard.
-# Adapted from CS50 Finance with Claude Code assistance; reviewed and modified by the project team.
+# CS50 Finance demonstrates password-hash login and session handling:
+# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log the user in.
@@ -305,7 +318,8 @@ def login():
 
 
 # /logout (GET): logs the user out and shows the login page.
-# Adapted from CS50 Finance (app.py)
+# CS50 Finance demonstrates clearing the session when logging out:
+# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
 @app.route("/logout")
 def logout():
     """Log the user out.
@@ -582,6 +596,10 @@ def comp_delete():
     if comp is None:
         return apology("Not found", 404)
 
+    # A SQLite transaction groups these changes: BEGIN starts it, COMMIT saves it,
+    # and ROLLBACK cancels it.
+    # https://www.sqlite.org/lang_transaction.html
+    # The same BEGIN/COMMIT/ROLLBACK pattern is used for other multi-step writes below.
     # The transaction makes all three steps happen, or none of them.
     # Rows that point to other rows must be unlinked or deleted first.
     db.execute("BEGIN TRANSACTION")

@@ -80,6 +80,8 @@ document.addEventListener("DOMContentLoaded", function() {
         let reqId = button.dataset.reqId;
         let action = button.dataset.action;
 
+        // This async fetch pattern follows CS50's shows2 example:
+        // https://github.com/cs50/lectures/blob/2026/fall/9/src9/shows2/templates/index.html
         // Runs on each progress click. Sends the requirement's id and the action to /progress.
         // The JSON reply updates the count or button, the bar and the badge, or shows an error.
         let response = await fetch("/progress", {
