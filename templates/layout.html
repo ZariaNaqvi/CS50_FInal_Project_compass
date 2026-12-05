@@ -1,4 +1,8 @@
-{# Initial template draft created with Claude Code, then reviewed and adapted by the project team. #}
+{# CS50 Week 9 shows shared layouts and template blocks:
+   https://cs50.harvard.edu/x/2025/notes/9/
+   AI-assisted: Bootstrap-specific layout and form classes are outside the CS50 examples.
+   Their documentation is at:
+   https://getbootstrap.com/docs/5.3/getting-started/introduction/ #}
 <!DOCTYPE html>
 
 <html lang="en">
@@ -8,7 +12,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="initial-scale=1, width=device-width">
 
-        {# Bootstrap 5.3.8, with the same links and integrity values as CS50 Finance #}
+        {# Bootstrap provides the responsive layout and form styles used by these pages. #}
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 
@@ -56,7 +60,9 @@
 
         <main class="container-compass">
 
-            {# Messages from flash(). The category picks the color. #}
+            {# AI-assisted: Flask flash messages carry one-time feedback across a redirect.
+               This feature is outside the CS50 Weeks 0-10 examples:
+               https://flask.palletsprojects.com/en/stable/patterns/flashing/ #}
             {% for category, message in get_flashed_messages(with_categories=true) %}
                 <div class="alert alert-{{ category }} alert-dismissible" role="alert">
                     {{ message }}

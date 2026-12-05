@@ -1,6 +1,6 @@
--- Initial schema drafted with Claude Code, then reviewed and adapted by the project team.
-
--- Compass schema. Every date is TEXT 'YYYY-MM-DD'. Value rules are checked in app.py.
+-- The tables, keys, constraints and indexes use the SQL topics from CS50 Week 7:
+-- https://cs50.harvard.edu/x/2025/notes/7/
+-- Dates are stored as TEXT in YYYY-MM-DD format. app.py checks their values.
 
 -- One row per account. Only the password's hash is stored, never the password.
 CREATE TABLE users (

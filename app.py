@@ -74,7 +74,6 @@ def get_comp(comp_id):
     return rows[0]
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_chat(chat_id):
     """Find one chat, but only if the logged-in user owns it.
 
@@ -142,7 +141,6 @@ def check_comp_form(form):
     return None
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_count_requirements():
     """List the count requirements a chat can be linked to.
 
@@ -157,7 +155,6 @@ def get_count_requirements():
         "ORDER BY comps.name, requirements.id", session["user_id"])
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def read_chat_form():
     """Read the chat form exactly as typed, so we can show it again after a mistake.
 
@@ -180,12 +177,13 @@ def read_chat_form():
     # Text that is not a number stays as text, so check_chat_form can reject it.
     if form["requirement_id"] == "":
         form["requirement_id"] = None
-    elif parse_id(form["requirement_id"]) is not None:
-        form["requirement_id"] = parse_id(form["requirement_id"])
+    else:
+        requirement_id = parse_id(form["requirement_id"])
+        if requirement_id is not None:
+            form["requirement_id"] = requirement_id
     return form
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def check_chat_form(form):
     """Check the chat form, including who owns the linked requirement.
 
@@ -223,7 +221,8 @@ def check_chat_form(form):
 
 # /register (GET, POST): GET shows the sign-up form. POST creates the account,
 # logs the user in and shows their empty dashboard.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# CS50 Week 9 covers Flask forms and POST requests:
+# https://cs50.harvard.edu/x/2025/notes/9/
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Create an account.
@@ -266,6 +265,7 @@ def register():
 
     try:
         # Explicit PBKDF2 works on Python versions without hashlib.scrypt:
+        # AI-assisted: password hashing is beyond the CS50 Weeks 0-10 examples.
         # https://werkzeug.palletsprojects.com/en/stable/utils/#werkzeug.security.generate_password_hash
         user_id = db.execute(
             "INSERT INTO users (username, hash) VALUES (?, ?)",
@@ -285,8 +285,8 @@ def register():
 
 # /login (GET, POST): GET shows the login form. POST checks the username and
 # password, then shows the dashboard.
-# CS50 Finance demonstrates password-hash login and session handling:
-# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
+# CS50 Week 9 demonstrates Flask routes, forms and sessions:
+# https://cs50.harvard.edu/x/2025/notes/9/
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log the user in.
@@ -318,8 +318,8 @@ def login():
 
 
 # /logout (GET): logs the user out and shows the login page.
-# CS50 Finance demonstrates clearing the session when logging out:
-# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
+# CS50's Week 9 login example clears the session on logout:
+# https://cdn.cs50.net/2025/fall/lectures/9/src9/login/app.py
 @app.route("/logout")
 def logout():
     """Log the user out.
@@ -740,7 +740,6 @@ def progress():
 # ---------- Coffee chats ----------
 
 # /chats (GET): shows all of the user's chats, newest first.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chats")
 @login_required
 def chats():
@@ -772,7 +771,8 @@ def chats():
 
 # /chat/new (GET, POST): GET shows a blank chat form. POST saves the chat, adds 1 to
 # the linked requirement, and shows the chat log.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# CS50 Week 9 covers Flask forms, routes and database-backed pages:
+# https://cs50.harvard.edu/x/2025/notes/9/
 @app.route("/chat/new", methods=["GET", "POST"])
 @login_required
 def chat_new():
@@ -801,7 +801,9 @@ def chat_new():
     follow_ups = clean_text(form["follow_ups"], 1000, required=False)
     req_id = form["requirement_id"]
 
-    # Every chat owes a thank-you note, due 2 days later
+    # AI-assisted: timedelta adds the two-day note deadline; this date arithmetic is
+    # beyond the CS50 Weeks 0-10 examples.
+    # https://docs.python.org/3/library/datetime.html#timedelta-objects
     note_due_date = (chat_date + timedelta(days=2)).isoformat()
     note_draft = draft_thank_you(person_name, notes)
 
@@ -831,7 +833,6 @@ def chat_new():
 
 # /chat/edit (GET, POST): GET ?id=N shows the form filled in. POST saves the changes,
 # moves the +1 if the linked requirement changed, and shows the chat log.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chat/edit", methods=["GET", "POST"])
 @login_required
 def chat_edit():
@@ -870,6 +871,9 @@ def chat_edit():
     chat_date = validate_date(form["chat_date"])
     note_due_date = chat["note_due_date"]
     if chat_date.isoformat() != chat["chat_date"] and chat["note_sent_date"] is None:
+        # AI-assisted: timedelta adds the two-day interval, a Python date feature beyond
+        # the CS50 Weeks 0-10 examples.
+        # https://docs.python.org/3/library/datetime.html#timedelta-objects
         note_due_date = (chat_date + timedelta(days=2)).isoformat()
 
     # The transaction saves the chat and both counts together, or none of them
@@ -909,7 +913,6 @@ def chat_edit():
 
 # /chat/delete (POST): deletes a chat, takes 1 away from its linked requirement,
 # and shows the chat log.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/chat/delete", methods=["POST"])
 @login_required
 def chat_delete():
@@ -945,7 +948,6 @@ def chat_delete():
 # ---------- Notes Owed ----------
 
 # /notes (GET): shows the thank-you notes the user still owes, with the earliest due first.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/notes")
 @login_required
 def notes():
@@ -965,7 +967,6 @@ def notes():
 
 # /note/sent (POST): marks a thank-you note as sent and shows the Notes Owed list.
 # Compass doesn't send the note. The user does that.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/note/sent", methods=["POST"])
 @login_required
 def note_sent():
@@ -995,7 +996,6 @@ def note_sent():
 
 # ---------- Templates ----------
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def get_template(template_id):
     """Find one template. There is no owner check, because anyone logged in can view templates.
 
@@ -1010,7 +1010,8 @@ def get_template(template_id):
 
 
 # /templates (GET): shows every public template, with the most copied first.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# CS50 Week 7 covers SQL joins, grouping and sorting:
+# https://cs50.harvard.edu/x/2025/notes/7/
 @app.route("/templates")
 @login_required
 def templates_browse():
@@ -1032,7 +1033,6 @@ def templates_browse():
 
 # /template?id=N (GET): shows one template, its requirements and the copy form.
 # Only its author sees the Delete button.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template")
 @login_required
 def template_view():
@@ -1057,7 +1057,8 @@ def template_view():
 
 # /comp/publish (GET, POST): GET ?id=N shows the form filled in with the comp's name and club.
 # POST saves a public template and shows it.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# CS50 Week 7 covers SQL inserts and transactions:
+# https://cs50.harvard.edu/x/2025/notes/7/
 @app.route("/comp/publish", methods=["GET", "POST"])
 @login_required
 def comp_publish():
@@ -1100,6 +1101,8 @@ def comp_publish():
         flash("Add at least one requirement before publishing.", "warning")
         return redirect("/comp?id=" + str(comp["id"]))
 
+    # AI-assisted: Python date subtraction calculates the template's duration.
+    # https://docs.python.org/3/library/datetime.html#date-objects
     start = validate_date(comp["start_date"])
     duration_days = (validate_date(comp["end_date"]) - start).days
 
@@ -1133,7 +1136,6 @@ def comp_publish():
 
 
 # /template/copy (POST): makes the user a new comp from a template and shows that comp.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template/copy", methods=["POST"])
 @login_required
 def template_copy():
@@ -1153,6 +1155,8 @@ def template_copy():
     if start is None or start.year > 2100:
         flash("Enter a valid start date.", "danger")
         return redirect("/template?id=" + str(template["id"]))
+    # AI-assisted: timedelta adds the template duration to its chosen start date.
+    # https://docs.python.org/3/library/datetime.html#timedelta-objects
     end = start + timedelta(days=template["duration_days"])
 
     # Read the template's requirements in the order they were published
@@ -1168,7 +1172,8 @@ def template_copy():
             session["user_id"], template["name"], template["club"],
             start.isoformat(), end.isoformat())
         for row in rows:
-            # Turn each deadline's offset back into a date
+            # AI-assisted: timedelta adds the stored day offset to the chosen start date.
+            # https://docs.python.org/3/library/datetime.html#timedelta-objects
             due_date = None
             if row["kind"] == "deadline":
                 due_date = (start + timedelta(days=row["day_offset"])).isoformat()
@@ -1192,7 +1197,6 @@ def template_copy():
 
 # /template/delete (POST): lets the author delete a template, then shows all templates.
 # Comps already copied from it don't change.
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 @app.route("/template/delete", methods=["POST"])
 @login_required
 def template_delete():

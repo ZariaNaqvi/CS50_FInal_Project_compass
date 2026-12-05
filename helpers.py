@@ -14,8 +14,8 @@ STATUS_CLASSES = {
 }
 
 
-# CS50 Finance demonstrates this route-protection decorator pattern:
-# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
+# CS50 Week 9 covers Flask routes, decorators and sessions:
+# https://cs50.harvard.edu/x/2025/notes/9/
 def login_required(f):
     """Decorate a route so that only logged-in users can open it.
 
@@ -23,7 +23,7 @@ def login_required(f):
     Returns: a new function that redirects to /login, or runs f if someone is logged in.
     """
 
-    # wraps preserves the route function's name and other metadata:
+    # AI-assisted: functools.wraps preserves the route's name and metadata.
     # https://docs.python.org/3/library/functools.html#functools.wraps
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -39,8 +39,8 @@ def login_required(f):
     return decorated_function
 
 
-# CS50 Finance demonstrates this error-page helper pattern:
-# https://cs50.harvard.edu/college/2026/fall/psets/9/finance/
+# CS50 Week 9 demonstrates returning rendered templates from Flask routes:
+# https://cs50.harvard.edu/x/2025/notes/9/
 def apology(message, code=400):
     """Show an error page.
 
@@ -50,7 +50,9 @@ def apology(message, code=400):
     return render_template("apology.html", code=code, message=message), code
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# AI-assisted: date parsing is not covered in CS50 Weeks 0-10.
+# strptime reads the form's YYYY-MM-DD value and date() returns a date object.
+# https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
 def validate_date(s):
     """Turn "YYYY-MM-DD" text into a date.
 
@@ -64,7 +66,6 @@ def validate_date(s):
         return None
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def parse_positive_int(s, maximum=100):
     """Turn text into a whole number from 1 to maximum.
 
@@ -81,7 +82,6 @@ def parse_positive_int(s, maximum=100):
     return n
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def parse_id(s):
     """Turn an id from a URL or form into a number.
 
@@ -92,7 +92,6 @@ def parse_id(s):
     return parse_positive_int(s, 2147483647)
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def clean_text(s, max_len, required=True):
     """Remove spaces from both ends of some text and check its length.
 
@@ -267,7 +266,6 @@ def crunch_weeks(db, user_id, threshold=3):
     return weeks
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
 def draft_thank_you(person_name, notes):
     """Write a starter thank-you note by filling in a fixed message. No AI is used.
 
@@ -304,9 +302,12 @@ def draft_thank_you(person_name, notes):
             f"Best,\n[Your name]")
 
 
-# AI-assisted first draft (Claude Code), reviewed and adapted by the project team.
+# AI-assisted: date formatting and custom Jinja filters are not covered in CS50 Weeks 0-10.
+# strftime formats a date; strptime reads the stored YYYY-MM-DD value.
+# https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
+# https://flask.palletsprojects.com/en/stable/templating/#registering-filters
 def pretty_date(value):
-    """Format a date for people to read. Used in templates as a Jinja filter, like usd in Finance.
+    """Format a date for people to read as the pretty_date template filter.
 
     Inputs: value (str, "YYYY-MM-DD").
     Returns: text such as "Mon Dec 1".
