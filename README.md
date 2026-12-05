@@ -97,19 +97,23 @@ Use **Register** to create another account.
 5. **Watch for crunch weeks.** The dashboard warns about Monday-to-Sunday
    weeks with at least three unfinished deadlines across your comps. The demo
    data includes an example.
-6. **Log a coffee chat.** In **Chats**, choose **Log chat**, enter the
+6. **Review this week's deadlines.** Open **This Week's Deadlines** to see
+   overdue work and unfinished deadlines due within the next seven days. Use
+   **Mark done** to finish a deadline, or download the unfinished deadlines
+   as an iCalendar (`.ics`) file to import into a calendar app.
+7. **Log a coffee chat.** In **Chats**, choose **Log chat**, enter the
    person's name, role, date, and notes, and optionally link the chat to one
    of your count requirements. A linked chat adds one to that count. You can
    edit or delete a chat later.
-7. **Send thank-you notes.** **Notes Owed** lists unsent notes, due two days
+8. **Send thank-you notes.** **Notes Owed** lists unsent notes, due two days
    after each chat. Compass creates a fixed starter draft from the person's
    first name and the first sentence of your notes; it does not call an AI
    service or send the note. Edit or copy the draft yourself, send it outside
    Compass, then choose **Mark sent**.
-8. **Copy a template.** In **Templates**, open a template, choose a start date,
+9. **Copy a template.** In **Templates**, open a template, choose a start date,
    and select **Copy to my comps**. Its deadlines are shifted relative to your
    start date, and the copied comp begins with no progress.
-9. **Publish a template.** Open one of your comps and select **Publish as
+10. **Publish a template.** Open one of your comps and select **Publish as
    template**. The template is public and includes the comp's requirements,
    but not its progress, chats, or notes. Only its author can delete it.
-10. **Log out.** Use **Log out** in the navigation bar when finished.
+11. **Log out.** Use **Log out** in the navigation bar when finished.

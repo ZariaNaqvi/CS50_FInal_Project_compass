@@ -3,36 +3,29 @@
 {% block title %}This Week's Deadlines{% endblock %}
 
 {% block main %}
-    <h1 class ="mb-3">This Week's Deadlines</h1>
-    {# Here is where the calendar download can happen #}
-    {# Clicking this would download every unfinished deadline in a calendar file (.ics) #}
-    <a class ="btn btn-sm btn-outline-secondary mb-3" href="/calendar.ics">Add all of my deadlines to my calendar</a>
-    {# We only need this to be a link that is styled as a button, not a form (which would mean POSTing something, which would change data) as we are simply downloading #}
+    <h1 class="mb-3">This Week's Deadlines</h1>
+    <a class="btn btn-sm btn-outline-secondary mb-3" href="/calendar.ics">Add deadlines to my calendar</a>
 
-
-    {% if overdue %} {# This skips the whole section if nothing is overdue, and this is inspo from the Jinja section in our pset/Week 9 work #}
-        <h2 class ="h4">Overdue</h2>
-        <table class ="table">
+    {% if overdue %}
+        <h2 class="h4">Overdue</h2>
+        <table class="table">
             <thead>
                 <tr>
                     <th>Was Due</th>
                     <th>Deadline</th>
-                    <th></th> {# Adds an extra column to each table #}
+                    <th></th>
                 </tr>
             </thead>
 
             <tbody>
-                {% for each_overdue_deadline in overdue %}
+                {% for deadline in overdue %}
                     <tr>
-                        <td>{{ each_overdue_deadline.due_date | pretty_date }}</td>
-                        <td>{{ each_overdue_deadline.title }}</td>
+                        <td>{{ deadline.due_date | pretty_date }}</td>
+                        <td>{{ deadline.title }}</td>
                         <td>
-                            {# Here, I'm adding a tiny form that when clicked, sends the id of this deadline to /week/done #}
                             <form action="/week/done" method="post">
-                                <input name="id" type="hidden" value="{{ each_overdue_deadline.id }}">
+                                <input name="id" type="hidden" value="{{ deadline.id }}">
                                 <button class="btn btn-sm btn-outline-secondary" type="submit">Mark done</button>
-                                {# The inspo for this button and form is a couple Bootstrap classes, and past psets that use POSTS to route, and forms in lectures #}
-                                {# Had to find something like type="hidden" to make sure it wasn't displayed, but was held implicitly #}
                             </form>
                         </td>
                     </tr>
@@ -42,7 +35,7 @@
     {% endif %}
 
     <hr>
-    <h2 class="h4">Due This Week</h2>
+    <h2 class="h4">Due in the Next 7 Days</h2>
     {% if not deadlines %}
         <p>Nothing is due in the next 7 days (1 week).</p>
     {% else %}
@@ -55,14 +48,13 @@
                 </tr>
             </thead>
             <tbody>
-                {% for each_deadline in deadlines %}
+                {% for deadline in deadlines %}
                     <tr>
-                        <td>{{ each_deadline.due_date | pretty_date }}</td> 
-                        {# This prints out a specific date and goes through a filter to beautify it#}
-                        <td>{{ each_deadline.title }}</td>
+                        <td>{{ deadline.due_date | pretty_date }}</td>
+                        <td>{{ deadline.title }}</td>
                         <td>
                             <form action="/week/done" method="post">
-                                <input name="id" type="hidden" value="{{ each_deadline.id }}">
+                                <input name="id" type="hidden" value="{{ deadline.id }}">
                                 <button class="btn btn-sm btn-outline-secondary" type="submit">Mark done</button>
                             </form>
                         </td>
@@ -72,4 +64,3 @@
         </table>
     {% endif %}
 {% endblock %}
-{# The inspiration from this was the Finance pset, with html pages like history #}

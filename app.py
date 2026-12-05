@@ -373,99 +373,90 @@ def index():
 
 
 
-# /week (GET): this shows everything that is due in the next 7 days (1 week) across all of the different comps
+# /week (GET): show unfinished deadlines due in the next 7 days and overdue deadlines.
 @app.route("/week")
 @login_required
 def week():
-    """Show the unfinished deadlines for this week."""
-
-    today = date.today() # gets today's date
-    week_end = today + timedelta(days=6)  #this adds 6 days to today, so covers the entire week
+    """Show the user's deadlines for the next seven days and any overdue deadlines."""
+    today = date.today()
+    week_end = today + timedelta(days=6)
     deadlines = db.execute(
         "SELECT id, title, due_date FROM requirements "
-        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) " # nested quiery to find requirements with comp_ids in that list
-        # leaves user_id with a question mark so its "malleable" to what the specific case
+        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) "
         "AND kind = 'deadline' AND is_done = 0 AND due_date >= ? AND due_date <= ? "
-        "ORDER BY due_date", # This is to put the soonest deadline first, which makes sense for a deadline page
-        session["user_id"], today.isoformat(), week_end.isoformat()
-    )
+        "ORDER BY due_date",
+        session["user_id"], today.isoformat(), week_end.isoformat())
 
-    # This is all the unfinished deadlines who already have a due date that has passed (before today)
     overdue = db.execute(
         "SELECT id, title, due_date FROM requirements "
-        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id =?) "
+        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) "
         "AND kind = 'deadline' AND is_done = 0 AND due_date < ? "
         "ORDER BY due_date",
-        session["user_id"], today.isoformat()
-    )
-    # Now, week.html has to be filled with the deadlines for this week (inspo from Finance pset)
+        session["user_id"], today.isoformat())
+
     return render_template("week.html", deadlines=deadlines, overdue=overdue)
 
 
-# this runs and codes for a "Mark Done" button on the This Week's Deadlines page
-# It reads which deadline was clicked, checks to ensure it belongs to the user that's logged-in
-# Then, it goes to the database and marks it done, then sends user back to /week
-# Inspo is "Mark sent" button on Notes Owed and Finance Pset
-@app.route("/week/done", methods=["POST"]) # This ensures that it only runs when a form sends something here
+# /week/done (POST): mark one of the user's deadlines done and return to the list.
+@app.route("/week/done", methods=["POST"])
 @login_required
 def week_done():
-    """Marks the deadline clicked as finished."""
+    """Mark one of the user's deadlines done."""
+    req_id = parse_id(request.form.get("id"))
+    if req_id is None:
+        return apology("Not found", 404)
 
-    request_id = request.form.get("id")
-
-    db.execute(
+    changed = db.execute(
         "UPDATE requirements SET is_done = 1 "
         "WHERE id = ? AND kind = 'deadline' AND comp_id IN (SELECT id FROM comps WHERE user_id = ?)",
-        request_id, session["user_id"]
-    )
-    # This sets the deadline to done, only if it is also in my comps
+        req_id, session["user_id"])
+    if changed == 0:
+        return apology("Not found", 404)
 
-    # Need to show a message so they know if it worked or not
     flash("Marked done.", "success")
     return redirect("/week")
 
-# Now, we are adding /calendar.ics (GET): downloads all of the unfinished deadlines as a calendar file, which is an (.ics)
-# this is something that Apple/Google calendar can import, which is just plain text in a set format that works for calendars
+# /calendar.ics (GET): download the user's unfinished deadlines for a calendar app.
 @app.route("/calendar.ics")
 @login_required
 def calendar_file():
-    """Downloads all of the unfinished deadline that the user has as a calendar file for real-world efficiency"""
-
-    # This is the exact same nested query structure that was used in week() altered to have all of the unfinished deadlines
+    """Download unfinished deadlines in iCalendar format."""
     unfinished_deadlines = db.execute(
-            "SELECT id, title, due_date FROM requirements "
-            "WHERE comp_id IN (SELECT id FROM comps WHERE user_id =?) "
-            "AND kind = 'deadline' AND is_done = 0 "
-            "ORDER BY due_date",
-            session["user_id"]
-        )
-    # All of the previous logic was from my nested query in week(), but the .ics calendar format and all of the following is using the help of AI
-    # All of the following work is an AI-assisted draft that was reviewed, expanded, and slightly modified, as we were not taught this in the scope of the class
-    stamp = date.today().strftime("%Y%m%d") # this presents today as a YYYYMMDD format that calendars use
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compass//EN"] # this is a file header that was syntax I needed Claude for
+        "SELECT id, title, due_date FROM requirements "
+        "WHERE comp_id IN (SELECT id FROM comps WHERE user_id = ?) "
+        "AND kind = 'deadline' AND is_done = 0 "
+        "ORDER BY due_date", session["user_id"])
 
-    for each_deadline in unfinished_deadlines:
-        title = each_deadline["title"].replace(",", "\\,").replace(";", "\\;")
-        lines += ["BEGIN:VEVENT",
-                  f"UID:compass-{each_deadline['id']}@compass",
-                  f"DTSTAMP:{stamp}T000000Z",
-                  f"DTSTART;VALUE=DATE:{each_deadline['due_date'].replace('-', '')}",
-                  f"SUMMARY:{title}",
-                  "END:VEVENT"]
+    # Claude Code helped draft this format-specific code; the project team reviewed and modified it.
+    # RFC 5545 defines the calendar fields and text escaping used below:
+    # https://www.rfc-editor.org/rfc/rfc5545
+    # strftime formats the date as YYYYMMDD:
+    # https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes
+    stamp = date.today().strftime("%Y%m%d")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compass//EN"]
+
+    for deadline in unfinished_deadlines:
+        title = deadline["title"]
+        title = title.replace("\\", "\\\\").replace("\r\n", "\n").replace("\r", "\n")
+        title = title.replace("\n", "\\n").replace(",", "\\,").replace(";", "\\;")
+        lines.extend([
+            "BEGIN:VEVENT",
+            f"UID:compass-{deadline['id']}@compass",
+            f"DTSTAMP:{stamp}T000000Z",
+            f"DTSTART;VALUE=DATE:{deadline['due_date'].replace('-', '')}",
+            f"SUMMARY:{title}",
+            "END:VEVENT",
+        ])
     lines.append("END:VCALENDAR")
-    # The above part is from Claude
 
-    # This glues all the lines from above into one big string
-    # .ics files use \r\n after each one
-    final_text = ""
-    for each_line in lines:
-        final_text += each_line + "\r\n"
-    # The above logic was mine, but the below is still my logic using Claude's syntax
-    headers = {"Content-Type": "text/calendar", "Content-Disposition": "attachment; filename=compass-deadlines.ics"}
-
-    return final_text, 200, headers
-# This returns body then status code, which we learned in the Finance pset with apology()
-# The new part which was the headers was inspired by Claude to make it download as an ics file
+    # Content-Disposition: attachment asks the browser to download the response:
+    # https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition
+    calendar_text = "\r\n".join(lines) + "\r\n"
+    headers = {
+        "Content-Type": "text/calendar; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="compass-deadlines.ics"',
+    }
+    return calendar_text, 200, headers
 
 # ---------- Comps ----------
 

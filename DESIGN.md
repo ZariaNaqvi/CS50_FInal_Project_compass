@@ -17,7 +17,7 @@ progress-button requests that return JSON instead of a full page.
 | `helpers.py` | Login decorator, form parsing and validation helpers, comp-progress/status calculations, crunch-week grouping, and the fixed thank-you-note draft. It receives a database object when needed and does not open the database itself. |
 | `schema.sql` | Creates the six tables and their indexes. |
 | `seed.py` | Rebuilds the database and inserts dated demo data for `demo` and `mentor`, including sample comps, chats, and templates. |
-| `templates/*.html` | Jinja pages for login, registration, dashboard, comps, chats, notes, and templates. Most extend `layout.html`. |
+| `templates/*.html` | Jinja pages for login, registration, dashboard, comps, chats, notes, weekly deadlines, and templates. Most extend `layout.html`. |
 | `static/scripts.js` | Sends progress changes to `/progress` and updates the requirement, progress bar, and status badge from the JSON response. Also handles delete confirmations. |
 | `static/styles.css` | Adds Compass colors and layout on top of Bootstrap. |
 | `requirements.txt` | Pins the Python dependency versions used by the project. |
@@ -27,6 +27,8 @@ progress-button requests that return JSON instead of a full page.
 - **Accounts:** `GET/POST /register`, `GET/POST /login`, and `GET /logout`.
 - **Dashboard and comps:** `GET /`, `GET/POST /comp/new`, `GET /comp?id=...`,
   `GET/POST /comp/edit`, and `POST /comp/delete`.
+- **Weekly deadlines and calendar export:** `GET /week`, `POST /week/done`,
+  and `GET /calendar.ics`.
 - **Requirements and progress:** `POST /requirement/add`,
   `POST /requirement/delete`, and `POST /progress`. The progress route returns
   JSON for `scripts.js`; it checks the session itself so an expired session
@@ -158,6 +160,20 @@ constraints, or accept unchecked form values.
 **Why and trade-off:** Routes can return field-specific messages and handle
 multi-row cleanup explicitly. The trade-off is that rules are enforced by
 application paths, not by every possible direct edit to SQLite.
+
+### 2.8 Export deadlines as an iCalendar file
+
+**Choice:** `/calendar.ics` builds a plain-text calendar export from the
+current user's unfinished deadline rows. The event fields and text escaping
+follow [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545); the response's
+`Content-Disposition` header asks the browser to download the file.
+
+**Alternatives:** Require students to enter deadlines into another calendar
+manually, or connect Compass to an external calendar service.
+
+**Why and trade-off:** A downloadable file works without an API key or
+third-party account. The file is a snapshot, so later changes in Compass do
+not update events already imported into another calendar.
 
 ## 3. A challenge we overcame
 
